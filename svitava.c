@@ -2698,12 +2698,21 @@ int render_all_fractals(void) {
 
 #ifndef NO_MAIN
 int main(int argc, char **argv) {
-    image_t image = image_import_bmp("mandelbrot.bmp");
-    image_export_bmp(image.width, image.height, image.pixels, "mandelbrot2.bmp", image.bpp);
+    const char *input = "mandelbrot.bmp";
+    const char *output = "mandelbrot2.bmp";
+    image_t image = image_import_bmp(input);
+    int result;
+
+    if (image.pixels == NULL) {
+        fprintf(stderr, "Failed to read %s\n", input);
+        return EXIT_FAILURE;
+    }
+    result = image_export_bmp(image.width, image.height, image.pixels, output, image.bpp);
     free(image.pixels);
-    return 0;
-    /*
-    return render_all_fractals();
-    */
+    if (result != 0) {
+        fprintf(stderr, "Failed to write %s\n", output);
+        return EXIT_FAILURE;
+    }
+    return EXIT_SUCCESS;
 }
 #endif
