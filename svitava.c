@@ -2700,6 +2700,8 @@ int render_all_fractals(void) {
 int main(int argc, char **argv) {
     const char *input = "mandelbrot.bmp";
     const char *output = "mandelbrot2.bmp";
+
+    render_all_fractals();
     image_t image = image_import_bmp(input);
     int result;
 
