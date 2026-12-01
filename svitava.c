@@ -80,6 +80,14 @@ render_mandelbrot
 render_julia
 render_mandelbrot_3
 render_julia_3
+render_mandelbrot_4
+render_julia_4
+render_barnsley_m1
+render_barnsley_j1
+render_barnsley_m2
+render_barnsley_j2
+render_barnsley_m3
+render_barnsley_j3
 
 */
 
@@ -2703,7 +2711,7 @@ int main(int argc, char **argv) {
 
     render_all_fractals();
     image_t image = image_import_bmp(input);
-    int result;
+    int     result;
 
     if (image.pixels == NULL) {
         fprintf(stderr, "Failed to read %s\n", input);
