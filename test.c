@@ -2584,6 +2584,24 @@ void test_composite_horizontal_interlace_null_images(void) {
 }
 
 /**
+ * Test composite_horizontal_interlace with images without pixels.
+ */
+void test_composite_horizontal_interlace_images_without_pixels(void) {
+    TEST_BEGIN
+    image_t image1, image2, dest;
+    image1.width = 4;
+    image1.height = 4;
+    image1.bpp = RGB;
+    image1.pixels = NULL;
+    image2 = image1;
+    dest = image1;
+
+    /* Should not crash */
+    composite_horizontal_interlace(&image1, &image2, &dest);
+    TEST_END
+}
+
+/**
  * Run the complete image processing test suite in a deterministic order.
  *
  * Executes all unit tests covering image size, creation, cloning, clearing,
@@ -2749,5 +2767,6 @@ int main(void) {
 
     /* tests for composite functions */
     test_composite_horizontal_interlace_null_images();
+    test_composite_horizontal_interlace_images_without_pixels();
     return 0;
 }
