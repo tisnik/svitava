@@ -55,6 +55,7 @@ dkms.conf
 *.gcda
 *.gcno
 
-# Final binary
+# Final binary and test binary
 svitava
+test
 
