@@ -2567,6 +2567,23 @@ void test_filter_vertical_sobel_operator_3x3_rgb_image(void) {
 }
 
 /**
+ * Test composite_horizontal_interlace with NULL images.
+ */
+void test_composite_horizontal_interlace_null_images(void) {
+    TEST_BEGIN
+    image_t image = image_create(4, 4, RGB);
+    assert(image.pixels != NULL);
+
+    /* Should not crash with NULL inputs */
+    composite_horizontal_interlace(NULL, &image, &image);
+    composite_horizontal_interlace(&image, NULL, &image);
+    composite_horizontal_interlace(&image, &image, NULL);
+
+    free(image.pixels);
+    TEST_END
+}
+
+/**
  * Run the complete image processing test suite in a deterministic order.
  *
  * Executes all unit tests covering image size, creation, cloning, clearing,
@@ -2729,5 +2746,8 @@ int main(void) {
     test_filter_vertical_sobel_operator_3x3_null_image();
     test_filter_vertical_sobel_operator_3x3_image_without_pixels();
     test_filter_vertical_sobel_operator_3x3_rgb_image();
+
+    /* tests for composite functions */
+    test_composite_horizontal_interlace_null_images();
     return 0;
 }
