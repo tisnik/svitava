@@ -2621,6 +2621,39 @@ void test_composite_horizontal_interlace_mismatched_dimensions(void) {
 }
 
 /**
+ * Test composite_horizontal_interlace with valid inputs.
+ */
+void test_composite_horizontal_interlace_valid(void) {
+    TEST_BEGIN
+    image_t image1 = image_create(4, 4, RGB);
+    image_t image2 = image_create(4, 4, RGB);
+    image_t dest = image_create(4, 4, RGB);
+    assert(image1.pixels != NULL && image2.pixels != NULL && dest.pixels != NULL);
+
+    /* Fill image1 with red, image2 with blue */
+    for (unsigned int y = 0; y < 4; y++) {
+        for (unsigned int x = 0; x < 4; x++) {
+            image_putpixel(&image1, x, y, 255, 0, 0, 255);
+            image_putpixel(&image2, x, y, 0, 0, 255, 255);
+        }
+    }
+
+    composite_horizontal_interlace(&image1, &image2, &dest);
+
+    /* Check interlacing: odd columns should be red, even columns should be blue */
+    unsigned char r, g, b, a;
+    image_getpixel(&dest, 0, 0, &r, &g, &b, &a);
+    assert(r == 0 && g == 0 && b == 255); /* Even column (0) -> image2 */
+    image_getpixel(&dest, 1, 0, &r, &g, &b, &a);
+    assert(r == 255 && g == 0 && b == 0); /* Odd column (1) -> image1 */
+
+    free(image1.pixels);
+    free(image2.pixels);
+    free(dest.pixels);
+    TEST_END
+}
+
+/**
  * Run the complete image processing test suite in a deterministic order.
  *
  * Executes all unit tests covering image size, creation, cloning, clearing,
@@ -2788,5 +2821,6 @@ int main(void) {
     test_composite_horizontal_interlace_null_images();
     test_composite_horizontal_interlace_images_without_pixels();
     test_composite_horizontal_interlace_mismatched_dimensions();
+    test_composite_horizontal_interlace_valid();
     return 0;
 }
