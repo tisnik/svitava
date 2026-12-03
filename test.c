@@ -2654,6 +2654,39 @@ void test_composite_horizontal_interlace_valid(void) {
 }
 
 /**
+ * Test composite operations preserve alpha channel in RGBA images.
+ */
+void test_composite_horizontal_interlace_rgba(void) {
+    TEST_BEGIN
+    image_t image1 = image_create(4, 4, RGBA);
+    image_t image2 = image_create(4, 4, RGBA);
+    image_t dest = image_create(4, 4, RGBA);
+    assert(image1.pixels != NULL && image2.pixels != NULL && dest.pixels != NULL);
+
+    /* Fill with different alpha values */
+    for (unsigned int y = 0; y < 4; y++) {
+        for (unsigned int x = 0; x < 4; x++) {
+            image_putpixel(&image1, x, y, 255, 0, 0, 200);
+            image_putpixel(&image2, x, y, 0, 0, 255, 100);
+        }
+    }
+
+    composite_horizontal_interlace(&image1, &image2, &dest);
+
+    /* Verify alpha is preserved */
+    unsigned char r, g, b, a;
+    image_getpixel(&dest, 0, 0, &r, &g, &b, &a);
+    assert(a == 100); /* Even column -> image2 */
+    image_getpixel(&dest, 1, 0, &r, &g, &b, &a);
+    assert(a == 200); /* Odd column -> image1 */
+
+    free(image1.pixels);
+    free(image2.pixels);
+    free(dest.pixels);
+    TEST_END
+}
+
+/**
  * Run the complete image processing test suite in a deterministic order.
  *
  * Executes all unit tests covering image size, creation, cloning, clearing,
@@ -2822,5 +2855,6 @@ int main(void) {
     test_composite_horizontal_interlace_images_without_pixels();
     test_composite_horizontal_interlace_mismatched_dimensions();
     test_composite_horizontal_interlace_valid();
+    test_composite_horizontal_interlace_rgba();
     return 0;
 }
