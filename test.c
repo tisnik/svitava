@@ -2602,6 +2602,25 @@ void test_composite_horizontal_interlace_images_without_pixels(void) {
 }
 
 /**
+ * Test composite_horizontal_interlace with mismatched dimensions.
+ */
+void test_composite_horizontal_interlace_mismatched_dimensions(void) {
+    TEST_BEGIN
+    image_t image1 = image_create(4, 4, RGB);
+    image_t image2 = image_create(4, 5, RGB);
+    image_t dest = image_create(4, 4, RGB);
+    assert(image1.pixels != NULL && image2.pixels != NULL && dest.pixels != NULL);
+
+    /* Should not crash with mismatched dimensions */
+    composite_horizontal_interlace(&image1, &image2, &dest);
+
+    free(image1.pixels);
+    free(image2.pixels);
+    free(dest.pixels);
+    TEST_END
+}
+
+/**
  * Run the complete image processing test suite in a deterministic order.
  *
  * Executes all unit tests covering image size, creation, cloning, clearing,
@@ -2768,5 +2787,6 @@ int main(void) {
     /* tests for composite functions */
     test_composite_horizontal_interlace_null_images();
     test_composite_horizontal_interlace_images_without_pixels();
+    test_composite_horizontal_interlace_mismatched_dimensions();
     return 0;
 }
