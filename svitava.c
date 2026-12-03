@@ -90,6 +90,7 @@ render_barnsley_m3
 render_barnsley_j3
 render_magnet_m1
 render_magnet_j1
+render_magnet_m2
 
 */
 
@@ -2729,6 +2730,82 @@ int render_magnet_j1(const image_t *image, const unsigned char *palette,
     return OK;
 }
 
+/**
+ * Renders the Magnet type 2 fractal (Mandelbrot variant) into a pixel buffer
+ * using a given color palette.
+ *
+ * Iterates a complex rational function for each pixel mapped to the complex
+ * plane, coloring pixels based on the number of iterations before escape or
+ * convergence, up to `maxiter`.
+ */
+int render_magnet_m2(const image_t *image, const unsigned char *palette,
+                      double zx0, double zy0, int maxiter) {
+    int            x, y;
+    double         cx, cy;
+    double         xmin = -1.5, ymin = -2.0, xmax = 2.5, ymax = 2.0;
+    unsigned char *p = image->pixels;
+
+    /* Only properly-created images are accepted */
+    ENSURE_PROPER_IMAGE_STRUCTURE
+    ENSURE_NON_EMPTY_IMAGE
+    ENSURE_PROPER_PALETTE
+
+    cy = ymin;
+    for (y = 0; y < image->height; y++) {
+        cx = xmin;
+        for (x = 0; x < image->width; x++) {
+            double       zx = zx0;
+            double       zy = zy0;
+            double       cm1x = cx - 1.0;
+            double       cm1y = cy;
+            double       cm2x = cx - 2.0;
+            double       cm2y = cy;
+            double       cm1cm2x = cm1x * cm2x - cm1y * cm2y;
+            double       cm1cm2y = cm1x * cm2y + cm1y * cm2x;
+            unsigned int i = 0;
+
+            cm1x += cm1x + cm1x;
+            cm1y += cm1y + cm1y;
+            cm2x += cm2x + cm2x;
+            cm2y += cm2y + cm2y;
+
+            while (i < maxiter) {
+                double zx2, zy2, zxn, zyn, tzx, tzy, bzx, bzy, div;
+                zx2 = zx * zx;
+                zy2 = zy * zy;
+                tzx = zx * (zx2 - 3.0 * zy2 + cm1x) - zy * cm1y + cm1cm2x;
+                tzy = zy * (3.0 * zx2 - zy2 + cm1x) + zx * cm1y + cm1cm2y;
+                bzx = zx2 - zy2;
+                bzx = 3.0 * bzx + zx * cm2x - zy * cm2y + cm1cm2x + 1.0;
+                bzy = 2.0 * zx * zy;
+                bzy = 3.0 * bzy + zx * cm2y + zy * cm2x + cm1cm2y;
+                div = bzx * bzx + bzy * bzy;
+                if (div < MIN_FP_VALUE) {
+                    break;
+                }
+                zxn = (tzx * bzx + tzy * bzy) / div;
+                zyn = (tzy * bzx - tzx * bzy) / div;
+                zx = (zxn + zyn) * (zxn - zyn);
+                zy = 2.0 * zxn * zyn;
+                if (zx2 + zy2 > 100 * 100) {
+                    break;
+                }
+                if (((zx - 1.0) * (zx - 1.0) + zy * zy) < 0.001) {
+                    break;
+                }
+                if (zx2 + zy2 > 100) {
+                    break;
+                }
+                i++;
+            }
+            putpixel(&p, palette, i);
+            cx += (xmax - xmin) / image->width;
+        }
+        cy += (ymax - ymin) / image->height;
+    }
+    return OK;
+}
+
 /*
  * Calculates the selected fractal and save it to disk.
  */
@@ -2801,6 +2878,7 @@ int render_all_fractals(void) {
         {"Barnsley J3",        "barnsley_j3.bmp",  render_barnsley_j3,        palette, WIDTH, HEIGHT, -0.09375, 0.453125, 1000},
         {"Magnet M1",          "magnet_m1.bmp",    render_magnet_m1,          palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
         {"Magnet J1",          "magnet_j1.bmp",    render_magnet_j1,          palette, WIDTH, HEIGHT, 0.484375, -1.5625, 1000},
+        {"Magnet M2",          "magnet_m2.bmp",    render_magnet_m2,          palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
     };
 
     for (i = 0; i <= 255; i++) {
