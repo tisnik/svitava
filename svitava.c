@@ -92,6 +92,7 @@ render_magnet_m1
 render_magnet_j1
 render_magnet_m2
 render_magnet_j2
+render_phoenix_m
 
 */
 
@@ -2891,6 +2892,59 @@ int render_magnet_j2(const image_t *image, const unsigned char *palette,
     return OK;
 }
 
+/**
+ * Renders a Phoenix Mandelbrot fractal image into a pixel buffer.
+ *
+ * Iterates the Phoenix fractal formula over each pixel, mapping pixel
+ * coordinates to the complex plane and using the number of iterations before
+ * escape to select a color from the palette. The resulting image is written to
+ * the provided pixel buffer.
+ */
+int render_phoenix_m(const image_t *image, const unsigned char *palette,
+                      double zx0, double zy0, int maxiter) {
+    int            x, y;
+    double         cx, cy;
+    double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
+    unsigned char *p = image->pixels;
+
+    /* Only properly-created images are accepted */
+    ENSURE_PROPER_IMAGE_STRUCTURE
+    ENSURE_NON_EMPTY_IMAGE
+    ENSURE_PROPER_PALETTE
+
+    cy = ymin;
+    for (y = 0; y < image->height; y++) {
+        cx = xmin;
+        for (x = 0; x < image->width; x++) {
+            double zx = cx;
+            double zy = cy;
+            double ynx = zx0;
+            double yny = zy0;
+
+            unsigned int i = 0;
+
+            while (i < maxiter) {
+                double zx2 = zx * zx;
+                double zy2 = zy * zy;
+                double zxn = zx2 - zy2 + cx + cy * ynx;
+                double zyn = 2.0 * zx * zy + cy * yny;
+                if (zx2 + zy2 > 4) {
+                    break;
+                }
+                ynx = zx;
+                yny = zy;
+                zx = zxn;
+                zy = zyn;
+                i++;
+            }
+            putpixel(&p, palette, i);
+            cx += (xmax - xmin) / image->width;
+        }
+        cy += (ymax - ymin) / image->height;
+    }
+    return OK;
+}
+
 /*
  * Calculates the selected fractal and save it to disk.
  */
@@ -2967,6 +3021,7 @@ int render_all_fractals(void) {
         {"Magnet M2",          "magnet_m2.bmp",    render_magnet_m2,          palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
         */
         {"Magnet J2",          "magnet_j2.bmp",    render_magnet_j2,          palette, WIDTH, HEIGHT, 1.0, -1.375, 1000},
+        {"Phoenix M",          "phoenix_m.bmp",    render_phoenix_m,          palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
     };
 
     for (i = 0; i <= 255; i++) {
