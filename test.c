@@ -2722,6 +2722,23 @@ void test_composite_checkerboard_interlace_valid(void) {
 }
 
 /**
+ * Test composite_blend with NULL images.
+ */
+void test_composite_blend_null_images(void) {
+    TEST_BEGIN
+    image_t image = image_create(4, 4, RGB);
+    assert(image.pixels != NULL);
+
+    /* Should not crash with NULL inputs */
+    composite_blend(NULL, &image, &image);
+    composite_blend(&image, NULL, &image);
+    composite_blend(&image, &image, NULL);
+
+    free(image.pixels);
+    TEST_END
+}
+
+/**
  * Test composite operations preserve alpha channel in RGBA images.
  */
 void test_composite_horizontal_interlace_rgba(void) {
@@ -2926,5 +2943,6 @@ int main(void) {
     test_composite_horizontal_interlace_rgba();
     test_composite_vertical_interlace_valid();
     test_composite_checkerboard_interlace_valid();
+    test_composite_blend_null_images();
     return 0;
 }
