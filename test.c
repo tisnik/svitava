@@ -2739,6 +2739,37 @@ void test_composite_blend_null_images(void) {
 }
 
 /**
+ * Test composite_blend with valid inputs.
+ */
+void test_composite_blend_valid(void) {
+    TEST_BEGIN
+    image_t image1 = image_create(2, 2, RGB);
+    image_t image2 = image_create(2, 2, RGB);
+    image_t dest = image_create(2, 2, RGB);
+    assert(image1.pixels != NULL && image2.pixels != NULL && dest.pixels != NULL);
+
+    /* Fill image1 with red (255,0,0), image2 with blue (0,0,255) */
+    for (unsigned int y = 0; y < 2; y++) {
+        for (unsigned int x = 0; x < 2; x++) {
+            image_putpixel(&image1, x, y, 255, 0, 0, 255);
+            image_putpixel(&image2, x, y, 0, 0, 255, 255);
+        }
+    }
+
+    composite_blend(&image1, &image2, &dest);
+
+    /* Blended result should be (127, 0, 127) */
+    unsigned char r, g, b, a;
+    image_getpixel(&dest, 0, 0, &r, &g, &b, &a);
+    assert(r == 127 && g == 0 && b == 127);
+
+    free(image1.pixels);
+    free(image2.pixels);
+    free(dest.pixels);
+    TEST_END
+}
+
+/**
  * Test composite operations preserve alpha channel in RGBA images.
  */
 void test_composite_horizontal_interlace_rgba(void) {
@@ -2944,5 +2975,7 @@ int main(void) {
     test_composite_vertical_interlace_valid();
     test_composite_checkerboard_interlace_valid();
     test_composite_blend_null_images();
+    test_composite_blend_valid();
+
     return 0;
 }
