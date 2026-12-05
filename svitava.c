@@ -94,6 +94,7 @@ render_magnet_m2
 render_magnet_j2
 render_phoenix_m
 render_phoenix_j
+render_mandelbrot_lambda
 
 */
 
@@ -3007,6 +3008,56 @@ int render_phoenix_j(const image_t *image, const unsigned char *palette,
     }
     return OK;
 }
+
+/**
+ * Renders the MandelLambda set fractal into a pixel buffer using a specified
+ * color palette.
+ *
+ * Iterates over each pixel, maps it to a point in the complex plane, and
+ * computes the escape time for the Mandelbrot set. The iteration count
+ * determines the color index used from the palette.
+ */
+int render_mandelbrot_lambda(const image_t *image, const unsigned char *palette,
+                             double zx0, double zy0, int maxiter) {
+    int            x, y;
+    double         cx, cy;
+    double         xmin = -2.0, ymin = -2.5, xmax = 4.0, ymax = 2.5;
+    unsigned char *p = image->pixels;
+
+    /* Only properly-created images are accepted */
+    ENSURE_PROPER_IMAGE_STRUCTURE
+    ENSURE_NON_EMPTY_IMAGE
+    ENSURE_PROPER_PALETTE
+
+    cy = ymin;
+    for (y = 0; y < image->height; y++) {
+        cx = xmin;
+        for (x = 0; x < image->width; x++) {
+            double       zx = zx0;
+            double       zy = zy0;
+            unsigned int i = 0;
+            while (i < maxiter) {
+                double zx2 = zx * zx;
+                double zy2 = zy * zy;
+                double zx_, zy_;
+                if (zx2 + zy2 > 4.0) {
+                    break;
+                }
+                /* Z = C * Z * (1 - Z) */
+                zx_ = cx * zx - cy * zy - cx * zx2 + cx * zy2 + 2 * cy * zx * zy;
+                zy_ = cy * zx + cx * zy - cy * zx2 + cy * zy2 - 2 * cx * zx * zy;
+                zx = zx_;
+                zy = zy_;
+                i++;
+            }
+            putpixel(&p, palette, i);
+            cx += (xmax - xmin) / image->width;
+        }
+        cy += (ymax - ymin) / image->height;
+    }
+    return OK;
+}
+
 /*
  * Calculates the selected fractal and save it to disk.
  */
@@ -3085,6 +3136,7 @@ int render_all_fractals(void) {
         {"Magnet J2",          "magnet_j2.bmp",    render_magnet_j2,          palette, WIDTH, HEIGHT, 1.0, -1.375, 1000},
         {"Phoenix M",          "phoenix_m.bmp",    render_phoenix_m,          palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
         {"Phoenix J",          "phoenix_j.bmp",    render_phoenix_j,          palette, WIDTH, HEIGHT, 0.125, 0.65625, 1000},
+        {"Lambda M",           "mandelbrot_lambda.bmp", render_mandelbrot_lambda, palette, WIDTH, HEIGHT, 0.5, 0.0, 1000},
     };
 
     for (i = 0; i <= 255; i++) {
