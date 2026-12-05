@@ -93,6 +93,7 @@ render_magnet_j1
 render_magnet_m2
 render_magnet_j2
 render_phoenix_m
+render_phoenix_j
 
 */
 
@@ -2945,6 +2946,67 @@ int render_phoenix_m(const image_t *image, const unsigned char *palette,
     return OK;
 }
 
+/**
+ * Renders a Phoenix Julia fractal image into a pixel buffer using the specified
+ * palette and Julia parameters.
+ *
+ * The function maps each pixel to a point in the complex plane and iterates the
+ * Phoenix Julia set formula, using `cx` and `cy` as parameters. The number of
+ * iterations before escape determines the color index for each pixel.
+ *
+ * @param width Width of the output image in pixels.
+ * @param height Height of the output image in pixels.
+ * @param palette Pointer to the color palette (array of RGB triplets).
+ * @param pixels Pointer to the output pixel buffer (4 bytes per pixel).
+ * @param cx Real part of the Julia parameter.
+ * @param cy Imaginary part of the Julia parameter and Phoenix coupling
+ * parameter.
+ * @param maxiter Maximum number of iterations for the fractal calculation.
+ */
+int render_phoenix_j(const image_t *image, const unsigned char *palette,
+                     double cx, double cy, int maxiter) {
+    int            x, y;
+    double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
+    unsigned char *p = image->pixels;
+
+    /* Only properly-created images are accepted */
+    ENSURE_PROPER_IMAGE_STRUCTURE
+    ENSURE_NON_EMPTY_IMAGE
+    ENSURE_PROPER_PALETTE
+
+    double zy0 = ymin;
+
+    for (y = 0; y < image->height; y++) {
+        double zx0 = xmin;
+        for (x = 0; x < image->width; x++) {
+            double zx = zx0;
+            double zy = zy0;
+            double ynx = 0.0;
+            double yny = 0.0;
+
+            unsigned int i = 0;
+
+            while (i < maxiter) {
+                double zx2 = zx * zx;
+                double zy2 = zy * zy;
+                double zxn = zx2 - zy2 + cx + cy * ynx;
+                double zyn = 2.0 * zx * zy + cy * yny;
+                if (zx2 + zy2 > 4) {
+                    break;
+                }
+                ynx = zx;
+                yny = zy;
+                zx = zxn;
+                zy = zyn;
+                i++;
+            }
+            putpixel(&p, palette, i);
+            zx0 += (xmax - xmin) / image->width;
+        }
+        zy0 += (ymax - ymin) / image->height;
+    }
+    return OK;
+}
 /*
  * Calculates the selected fractal and save it to disk.
  */
@@ -3022,6 +3084,7 @@ int render_all_fractals(void) {
         */
         {"Magnet J2",          "magnet_j2.bmp",    render_magnet_j2,          palette, WIDTH, HEIGHT, 1.0, -1.375, 1000},
         {"Phoenix M",          "phoenix_m.bmp",    render_phoenix_m,          palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
+        {"Phoenix J",          "phoenix_j.bmp",    render_phoenix_j,          palette, WIDTH, HEIGHT, 0.125, 0.65625, 1000},
     };
 
     for (i = 0; i <= 255; i++) {
