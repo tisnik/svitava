@@ -45,13 +45,36 @@ into the main executable.
 
 ## Rasterization pipeline modules
 
+* Renderers
 * Rasterizer
 * Z-bitmap blender
 * Colorizer
 * Pixmap blender
 * Exporter
 
+### Renderers
 
+* render_test_rgb_image
+* render_test_palette_image
+* render_mandelbrot
+* render_julia
+* render_mandelbrot_3
+* render_julia_3
+* render_mandelbrot_4
+* render_julia_4
+* render_barnsley_m1
+* render_barnsley_j1
+* render_barnsley_m2
+* render_barnsley_j2
+* render_barnsley_m3
+* render_barnsley_j3
+* render_magnet_m1
+* render_magnet_j1
+* render_magnet_m2
+* render_magnet_j2
+* render_phoenix_m
+* render_phoenix_j
+* render_mandelbrot_lambda
 
 ### Rasterizer
 
