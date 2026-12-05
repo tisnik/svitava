@@ -35,13 +35,10 @@ make
 ./svitava
 ```
 
-The current executable reads `mandelbrot.bmp` from the working directory and
-writes it back as `mandelbrot2.bmp`. It expects the input image to exist.
-
 The `render_all_fractals()` function can generate a predefined batch of fractal
 images and test patterns as 512 × 512 BMP files. Its call in `main()` is currently
 commented out. The command-line parsing prototype in `opt.c` is not integrated
-into the main executable.
+into the main executable yet.
 
 ## Rasterization pipeline modules
 
@@ -75,6 +72,7 @@ into the main executable.
 * render_phoenix_m
 * render_phoenix_j
 * render_mandelbrot_lambda
+* render_lambda
 
 ### Rasterizer
 
