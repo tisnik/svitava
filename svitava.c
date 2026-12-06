@@ -2942,7 +2942,7 @@ int render_phoenix_m(const image_t *image, const unsigned char *palette,
                 zy = zyn;
                 i++;
             }
-            putpixel(&p, palette, i&255);
+            putpixel(&p, palette, i & 0xff);
             cx += (xmax - xmin) / image->width;
         }
         cy += (ymax - ymin) / image->height;
@@ -3156,7 +3156,7 @@ int render_manowar_m(const image_t *image, const unsigned char *palette,
                 zy = z2y;
                 i++;
             }
-            putpixel(&p, palette, i&255);
+            putpixel(&p, palette, i & 0xff);
             cx += (xmax - xmin) / image->width;
         }
         cy += (ymax - ymin) / image->height;
@@ -3210,7 +3210,7 @@ int render_manowar_j(const image_t *image, const unsigned char *palette,
                 zy = z2y;
                 i++;
             }
-            putpixel(&p, palette, i&255);
+            putpixel(&p, palette, i & 0xff);
             zx0 += (xmax - xmin) / image->width;
         }
         zy0 += (ymax - ymin) / image->height;
