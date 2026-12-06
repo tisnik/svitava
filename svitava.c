@@ -97,6 +97,7 @@ render_phoenix_j
 render_mandelbrot_lambda
 render_lambda
 render_manowar_m
+render_manowar_j
 
 */
 
@@ -3163,6 +3164,60 @@ int render_manowar_m(const image_t *image, const unsigned char *palette,
     return OK;
 }
 
+/**
+ * Renders the Julia version of Manowar set fractal into a pixel buffer using
+ * a specified color palette.
+ *
+ * Iterates over each pixel, maps it to a point in the complex plane, and
+ * computes the escape time for the Julia set. The iteration count
+ * determines the color index used from the palette.
+ */
+int render_manowar_j(const image_t *image, const unsigned char *palette,
+                     double cx, double cy, int maxiter) {
+    int            x, y;
+    double         zx0, zy0;
+    double         xmin = -1.5, ymin = -1.0, xmax = 0.5, ymax = 1.0;
+    unsigned char *p = image->pixels;
+
+    /* Only properly-created images are accepted */
+    ENSURE_PROPER_IMAGE_STRUCTURE
+    ENSURE_NON_EMPTY_IMAGE
+    ENSURE_PROPER_PALETTE
+
+    zy0 = ymin;
+    for (y = 0; y < image->height; y++) {
+        zx0 = xmin;
+        for (x = 0; x < image->width; x++) {
+            double       zx = zx0;
+            double       zy = zy0;
+            double       z1x = zx;
+            double       z1y = zy;
+            unsigned int i = 0;
+            while (i < maxiter) {
+                double zx2 = zx * zx;
+                double zy2 = zy * zy;
+                double z2x, z2y;
+                if (zx2 + zy2 > 4.0) {
+                    break;
+                }
+                /* Z = Z * Z + Z1 + C */
+                /* Z1 = Z */
+                z2x = zx2 - zy2 + z1x + cx;
+                z2y = 2.0 * zx * zy + z1y + cy;
+                z1x = zx;
+                z1y = zy;
+                zx = z2x;
+                zy = z2y;
+                i++;
+            }
+            putpixel(&p, palette, i&255);
+            zx0 += (xmax - xmin) / image->width;
+        }
+        zy0 += (ymax - ymin) / image->height;
+    }
+    return OK;
+}
+
 /*
  * Calculates the selected fractal and save it to disk.
  */
@@ -3244,6 +3299,7 @@ int render_all_fractals(void) {
         {"Lambda J",           "lambda.bmp",            render_lambda,            palette, WIDTH, HEIGHT, 1.6328125, 1.005859375, 1000},
         */
         {"Manowar M",          "manowar_m.bmp",         render_manowar_m,         palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
+        {"Manowar J",          "manowar_j.bmp",         render_manowar_j,         palette, WIDTH, HEIGHT, 0.0542, -0.045, 1000},
     };
 
     for (i = 0; i <= 255; i++) {
