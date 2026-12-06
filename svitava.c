@@ -99,6 +99,7 @@ render_lambda
 render_manowar_m
 render_manowar_j
 render_newton_m
+render_newton_j
 
 */
 
@@ -3293,6 +3294,80 @@ int render_newton_m(const image_t *image, const unsigned char *palette,
     return OK;
 }
 
+/**
+ * Renders a Newton fractal for a cubic polynomial with one user-specified root
+ * and two fixed roots, coloring pixels by convergence.
+ *
+ * The function maps each pixel to a point in the complex plane and applies
+ * Newton's method to find roots of a cubic polynomial. The roots are at (cx,
+ * cy) and two fixed points on the unit circle. Iteration stops when the current
+ * value is sufficiently close to any root or when the maximum number of
+ * iterations is reached. The number of iterations determines the color assigned
+ * from the palette.
+ *
+ * @param cx Real part of the user-specified root.
+ * @param cy Imaginary part of the user-specified root.
+ * @param maxiter Maximum number of Newton iterations per pixel.
+ */
+int render_newton_j(const image_t *image, const unsigned char *palette,
+                    double cx, double cy, int maxiter) {
+    int            x, y;
+    double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
+    unsigned char *p = image->pixels;
+
+    double rootx[3];
+    double rooty[3];
+
+    double zy0 = ymin;
+
+    /* Only properly-created images are accepted */
+    ENSURE_PROPER_IMAGE_STRUCTURE
+    ENSURE_NON_EMPTY_IMAGE
+    ENSURE_PROPER_PALETTE
+
+    rootx[0] = cx;
+    rootx[1] = cos(2.0 * PI / 3.0);
+    rootx[2] = cos(4.0 * PI / 3.0);
+    rooty[0] = cy;
+    rooty[1] = sin(2.0 * PI / 3.0);
+    rooty[2] = sin(4.0 * PI / 3.0);
+
+    for (y = 0; y < image->height; y++) {
+        double zx0 = xmin;
+        for (x = 0; x < image->width; x++) {
+            double zx = zx0;
+            double zy = zy0;
+
+            unsigned int i = 0;
+
+            while (i < maxiter) {
+                double zx2 = zx * zx;
+                double zy2 = zy * zy;
+                double zxn =
+                    2.0 / 3.0 * zx +
+                    (zx2 - zy2) /
+                        (3.0 * (zx2 * zx2 + zy2 * zy2 + 2.0 * zx2 * zy2));
+                double zyn =
+                    2.0 / 3.0 * zy -
+                    2.0 * zx * zy /
+                        (3.0 * (zx2 * zx2 + zy2 * zy2 + 2.0 * zx2 * zy2));
+                if (DIST2(zxn, zyn, rootx[0], rooty[0]) < EPSILON ||
+                    DIST2(zxn, zyn, rootx[1], rooty[1]) < EPSILON ||
+                    DIST2(zxn, zyn, rootx[2], rooty[2]) < EPSILON) {
+                    break;
+                }
+                zx = zxn;
+                zy = zyn;
+                i++;
+            }
+            putpixel(&p, palette, i);
+            zx0 += (xmax - xmin) / image->width;
+        }
+        zy0 += (ymax - ymin) / image->height;
+    }
+    return OK;
+}
+
 /*
  * Calculates the selected fractal and save it to disk.
  */
@@ -3376,6 +3451,7 @@ int render_all_fractals(void) {
         {"Manowar M",          "manowar_m.bmp",         render_manowar_m,         palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
         {"Manowar J",          "manowar_j.bmp",         render_manowar_j,         palette, WIDTH, HEIGHT, 0.0542, -0.045, 1000},
         {"Newton M",           "newton_m.bmp",          render_newton_m,          palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
+        {"Newton J",           "newton_j.bmp",          render_newton_j,          palette, WIDTH, HEIGHT, 0.0, 1.0, 1000},
     };
 
     for (i = 0; i <= 255; i++) {
