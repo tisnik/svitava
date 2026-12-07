@@ -103,6 +103,7 @@ render_newton_j
 
 Pattern generators implemented:
 -------------------------------
+render_circle_pattern_m
 
 Color palettes available:
 -------------------------
@@ -3373,6 +3374,46 @@ int render_newton_j(const image_t *image, const unsigned char *palette,
     return OK;
 }
 
+/**
+ * Renders a concentric circle pattern by coloring each pixel based on the
+ * squared distance from the image center modulo 256.
+ *
+ * The color index for each pixel is determined by (x^2 + y^2) % 256, producing
+ * repeating circular bands using the provided palette.
+ */
+int render_circle_pattern_m(const image_t *image, const unsigned char *palette,
+                            double zx0_, double zy0_, int maxiter) {
+    unsigned char *p = image->pixels;
+
+    double xmin = -150;
+    double ymin = -150;
+    double xmax = 150;
+    double ymax = 150;
+
+    int    i, j;
+    double x1, y1;
+
+    /* Only properly-created images are accepted */
+    ENSURE_PROPER_IMAGE_STRUCTURE
+    ENSURE_NON_EMPTY_IMAGE
+    ENSURE_PROPER_PALETTE
+
+    y1 = ymin;
+    for (j = 0; j < image->height; j++) {
+        x1 = xmin;
+        for (i = 0; i < image->width; i++) {
+            double x2 = x1 * x1;
+            double y2 = y1 * y1;
+            int    color = (int)(x2 + y2) % 256;
+            putpixel(&p, palette, color);
+            x1 += (xmax - xmin) / image->width;
+        }
+        y1 += (ymax - ymin) / image->height;
+    }
+    return OK;
+}
+
+
 /*
  * Calculates the selected fractal and save it to disk.
  */
@@ -3452,11 +3493,12 @@ int render_all_fractals(void) {
         {"Phoenix J",          "phoenix_j.bmp",         render_phoenix_j,         palette, WIDTH, HEIGHT, 0.125, 0.65625, 1000},
         {"Lambda M",           "mandelbrot_lambda.bmp", render_mandelbrot_lambda, palette, WIDTH, HEIGHT, 0.5, 0.0, 1000},
         {"Lambda J",           "lambda.bmp",            render_lambda,            palette, WIDTH, HEIGHT, 1.6328125, 1.005859375, 1000},
-        */
         {"Manowar M",          "manowar_m.bmp",         render_manowar_m,         palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
         {"Manowar J",          "manowar_j.bmp",         render_manowar_j,         palette, WIDTH, HEIGHT, 0.0542, -0.045, 1000},
         {"Newton M",           "newton_m.bmp",          render_newton_m,          palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
         {"Newton J",           "newton_j.bmp",          render_newton_j,          palette, WIDTH, HEIGHT, 0.0, 1.0, 1000},
+        */
+        {"Circle pattern M",   "circle_pattern_m.bmp",  render_circle_pattern_m,  palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
     };
 
     for (i = 0; i <= 255; i++) {
