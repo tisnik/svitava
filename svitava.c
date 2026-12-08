@@ -108,6 +108,9 @@ render_circle_pattern_j
 
 Color palettes available:
 -------------------------
+palette_greens
+
+
 */
 
 #include <math.h>
@@ -3497,6 +3500,82 @@ void *render_and_save(void *void_parameters) {
     return NULL;
 }
 
+/**
+ * Populate a 256-entry RGB palette with a multi-segment green-centered gradient.
+ *
+ * The function fills the provided buffer in-place with 256 RGB triplets (3 bytes each),
+ * producing segments that transition through green, green-to-yellow, yellow-to-white,
+ * white-to-yellow, yellow-to-green, and green-to-black.
+ *
+ * @param palette Pointer to a buffer large enough for 256 * 3 bytes. If NULL, the
+ *                function returns without modifying memory.
+ */
+void palette_greens(unsigned char *palette) {
+    unsigned char *p = palette;
+    int            i;
+
+    if (palette == NULL) {
+        return;
+    }
+
+    /* fill in by black color */
+    memset(palette, 0, 256 * 3);
+
+    /* green gradient */
+    for (i = 0; i < 32; i++) {
+        *p++ = 0;
+        *p++ = 4 + i * 6;
+        *p++ = 0;
+    }
+
+    /* gradient from green to yellow */
+    for (i = 0; i < 32; i++) {
+        *p++ = 4 + i * 6;
+        *p++ = i * 2 < 52 ? 200 + i * 2 : 252;
+        *p++ = 0;
+    }
+
+    /* gradient from yellow to white */
+    for (i = 0; i < 32; i++) {
+        *p++ = i * 2 < 52 ? 200 + i * 2 : 252;
+        *p++ = 252;
+        *p++ = i * 6;
+    }
+
+    /* gradient from white to yellow */
+    for (i = 0; i < 48; i++) {
+        int c = 252 - i * 6;
+        if (c < 0) {
+            c = 0;
+        }
+        *p++ = 252;
+        *p++ = 252;
+        *p++ = c;
+    }
+
+    /* gradient from yellow to green */
+    for (i = 0; i < 48; i++) {
+        int c = 252 - i * 6;
+        if (c < 0) {
+            c = 0;
+        }
+        *p++ = c;
+        *p++ = 252;
+        *p++ = 0;
+    }
+
+    /* gradient green to black */
+    for (i = 0; i < 48; i++) {
+        int c = 252 - i * 6;
+        if (c < 0) {
+            c = 0;
+        }
+        *p++ = 0;
+        *p++ = c;
+        *p++ = 0;
+    }
+}
+
 int render_all_fractals(void) {
 #define WIDTH 512
 #define HEIGHT 512
@@ -3542,11 +3621,7 @@ int render_all_fractals(void) {
         {"Circle pattern J",   "circle_pattern_j.bmp",  render_circle_pattern_j,  palette, WIDTH, HEIGHT, 0.5, 0.5, 1000},
     };
 
-    for (i = 0; i <= 255; i++) {
-        palette[i * 3] = i * 2;
-        palette[i * 3 + 1] = i * 3;
-        palette[i * 3 + 2] = i * 5;
-    }
+    palette_greens(palette);
 
     max_threads = sizeof(parameters) / sizeof(renderer_parameters_t);
     threads = (pthread_t *)malloc(max_threads * sizeof(pthread_t));
