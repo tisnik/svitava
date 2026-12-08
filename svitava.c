@@ -104,6 +104,7 @@ render_newton_j
 Pattern generators implemented:
 -------------------------------
 render_circle_pattern_m
+render_circle_pattern_j
 
 Color palettes available:
 -------------------------
@@ -3413,6 +3414,45 @@ int render_circle_pattern_m(const image_t *image, const unsigned char *palette,
     return OK;
 }
 
+/**
+ * Renders a concentric circle "julia" pattern by coloring each pixel based on
+ * the squared distance from the image center modulo 256.
+ *
+ * The color index for each pixel is determined by (x^2 + y^2) % 256, producing
+ * repeating circular bands using the provided palette.
+ */
+int render_circle_pattern_j(const image_t *image, const unsigned char *palette,
+                            double cx, double cy, int maxiter) {
+    unsigned char *p = image->pixels;
+
+    double xmin = -150;
+    double ymin = -150;
+    double xmax = 150;
+    double ymax = 150;
+
+    int    i, j;
+    double x1, y1;
+
+    /* Only properly-created images are accepted */
+    ENSURE_PROPER_IMAGE_STRUCTURE
+    ENSURE_NON_EMPTY_IMAGE
+    ENSURE_PROPER_PALETTE
+
+    y1 = ymin;
+    for (j = 0; j < image->height; j++) {
+        x1 = xmin;
+        for (i = 0; i < image->width; i++) {
+            double x2 = (x1 + cx) * (x1 + cx);
+            double y2 = (y1 + cy) * (y1 + cy);
+            int    i = (int)(x2 + y2) % 256;
+            putpixel(&p, palette, i);
+            x1 += (xmax - xmin) / image->width;
+        }
+        y1 += (ymax - ymin) / image->height;
+    }
+    return OK;
+}
+
 
 /*
  * Calculates the selected fractal and save it to disk.
@@ -3499,6 +3539,7 @@ int render_all_fractals(void) {
         {"Newton J",           "newton_j.bmp",          render_newton_j,          palette, WIDTH, HEIGHT, 0.0, 1.0, 1000},
         */
         {"Circle pattern M",   "circle_pattern_m.bmp",  render_circle_pattern_m,  palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
+        {"Circle pattern J",   "circle_pattern_j.bmp",  render_circle_pattern_j,  palette, WIDTH, HEIGHT, 0.5, 0.5, 1000},
     };
 
     for (i = 0; i <= 255; i++) {
