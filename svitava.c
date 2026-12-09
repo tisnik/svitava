@@ -106,6 +106,7 @@ Pattern generators implemented:
 render_circle_pattern_m
 render_circle_pattern_j
 render_fm_synth_m
+render_fm_synth_j
 
 Color palettes available:
 -------------------------
@@ -3419,6 +3420,46 @@ int render_fm_synth_m(const image_t *image, const unsigned char *palette,
 }
 
 /**
+ * Renders a synthetic Julia-like pattern using frequency-modulated sine
+ * functions and writes the result to the pixel buffer.
+ *
+ * The color of each pixel is determined by a combination of its mapped
+ * coordinates and the parameters `cx` and `cy`, producing smooth, wave-like
+ * color variations. The palette is used to map computed values to RGB colors.
+ */
+int render_fm_synth_j(const image_t *image, const unsigned char *palette,
+                      double cx, double cy, int maxiter) {
+#define LIMIT 100
+    double xmin = -LIMIT, ymin = -LIMIT, xmax = LIMIT, ymax = LIMIT;
+    double stepx = (xmax - xmin) / (double)image->width;
+    double stepy = (ymax - ymin) / (double)image->height;
+
+    double         y1 = ymin;
+    unsigned char *p = image->pixels;
+
+    int x, y;
+
+    /* Only properly-created images are accepted */
+    ENSURE_PROPER_IMAGE_STRUCTURE
+    ENSURE_NON_EMPTY_IMAGE
+    ENSURE_PROPER_PALETTE
+
+    for (y = 0; y < image->height; y++) {
+        double x1 = xmin;
+        for (x = 0; x < image->width; x++) {
+            double val =
+                100.0 + 100.0 * sin(x1 / 4.0 +
+                                    2.0 * sin(cx * x1 / 15.0 + cy * y1 / 40.0));
+            int i = (int)val & 255;
+            putpixel(&p, palette, i);
+            x1 += stepx;
+        }
+        y1 += stepy;
+    }
+    return OK;
+}
+
+/**
  * Renders a concentric circle pattern by coloring each pixel based on the
  * squared distance from the image center modulo 256.
  *
@@ -3658,6 +3699,7 @@ int render_all_fractals(void) {
         {"Newton J",           "newton_j.bmp",          render_newton_j,          palette, WIDTH, HEIGHT, 0.0, 1.0, 1000},
         */
         {"FM synth M",         "fm_synth_m.bmp",        render_fm_synth_m,        palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
+        {"FM synth J",         "fm_synth_j.bmp",        render_fm_synth_j,        palette, WIDTH, HEIGHT, 0.5, 0.5, 1000},
         {"Circle pattern M",   "circle_pattern_m.bmp",  render_circle_pattern_m,  palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
         {"Circle pattern J",   "circle_pattern_j.bmp",  render_circle_pattern_j,  palette, WIDTH, HEIGHT, 0.5, 0.5, 1000},
     };
