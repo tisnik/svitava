@@ -3699,7 +3699,9 @@ int render_all_fractals(void) {
         {"Test pattern #1",    "test_palette.bmp",      render_test_palette_image, palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
         {"Test pattern #2",    "test_rgba_1.bmp",       render_test_rgb_image,     palette, WIDTH, HEIGHT, 0.0, 0.0, 0},
         {"Test pattern #3",    "test_rgba_2.bmp",       render_test_rgb_image,     palette, WIDTH, HEIGHT, 0.0, 0.0, 255},
+        */
         {"Classic Mandelbrot", "mandelbrot.bmp",        render_mandelbrot,         palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
+        /*
         {"Classic Julia",      "julia.bmp",             render_julia,              palette, WIDTH, HEIGHT, -0.207190825000000012496, 0.676656624999999999983, 1000},
         {"Mandelbrot z=z^3+c", "mandelbrot_3.bmp",      render_mandelbrot_3,       palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
         {"Julia z=z^3+c",      "julia_3.bmp",           render_julia_3,            palette, WIDTH, HEIGHT, 0.12890625, -0.796875, 1000},
@@ -3723,11 +3725,11 @@ int render_all_fractals(void) {
         {"Manowar J",          "manowar_j.bmp",         render_manowar_j,         palette, WIDTH, HEIGHT, 0.0542, -0.045, 1000},
         {"Newton M",           "newton_m.bmp",          render_newton_m,          palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
         {"Newton J",           "newton_j.bmp",          render_newton_j,          palette, WIDTH, HEIGHT, 0.0, 1.0, 1000},
-        */
         {"FM synth M",         "fm_synth_m.bmp",        render_fm_synth_m,        palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
         {"FM synth J",         "fm_synth_j.bmp",        render_fm_synth_j,        palette, WIDTH, HEIGHT, 0.5, 0.5, 1000},
         {"Circle pattern M",   "circle_pattern_m.bmp",  render_circle_pattern_m,  palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
         {"Circle pattern J",   "circle_pattern_j.bmp",  render_circle_pattern_j,  palette, WIDTH, HEIGHT, 0.5, 0.5, 1000},
+        */
     };
 
     palette_greens(palette);
