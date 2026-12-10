@@ -1328,6 +1328,14 @@ int image_export_ppm_binary(unsigned int width, unsigned int height,
     return 0;
 }
 
+static void write4bytes(unsigned char *array, int offset, unsigned int value) {
+    int i;
+    for (i = 0; i < 4; i++) {
+        array[offset + i] = (unsigned char)(value & 0xff);
+        value >>= 8;
+    }
+}
+
 /**
  * Writes a pixel buffer to a BMP file with 24 bits per pixel.
  *
@@ -1347,7 +1355,7 @@ int image_export_bmp(unsigned int width, unsigned int height, unsigned char *pix
     unsigned char bmp_header[] = {
         /* BMP header structure: */
         0x42, 0x4d,             /* magic number */
-        0x46, 0x00, 0x00, 0x00, /* header size in bytes (set to 70, placeholder and unused) */
+        0x00, 0x00, 0x00, 0x00, /* file size in bytes */
         0x00, 0x00,             /* unused */
         0x00, 0x00,             /* unused */
         0x36, 0x00, 0x00, 0x00, /* 54 bytes - offset to data */
@@ -1364,53 +1372,67 @@ int image_export_bmp(unsigned int width, unsigned int height, unsigned char *pix
         0x00, 0x00, 0x00, 0x00, /* important colors */
     };
     FILE *fout;
-    int   x, y;
+    unsigned int x, y;
+    unsigned int row_bytes, row_padding, pixel_bytes;
 
-    /* BMP rows must be padded to 4-byte boundaries */
-    unsigned int  row_padding = (4 - (width * 3) % 4) % 4;
     unsigned char pad[3] = {0, 0, 0};
+    int result = 0;
 
-    if (pixels == NULL || file_name == NULL) {
+    if (pixels == NULL || file_name == NULL ||
+        width == 0 || height == 0 || width > MAX_WIDTH || height > MAX_HEIGHT ||
+        (bpp != RGB && bpp != RGBA)) {
         return -1;
     }
 
+    row_bytes = width * 3;
+    /* BMP rows must be padded to 4-byte boundaries */
+    row_padding = (4 - row_bytes % 4) % 4;
+    pixel_bytes = (row_bytes + row_padding) * height;
+
     /* initialize BMP header */
-    bmp_header[18] = width & 0xff;
-    bmp_header[19] = (width >> 8) & 0xff;
-    bmp_header[20] = (width >> 16) & 0xff;
-    bmp_header[21] = (width >> 24) & 0xff;
-    bmp_header[22] = height & 0xff;
-    bmp_header[23] = (height >> 8) & 0xff;
-    bmp_header[24] = (height >> 16) & 0xff;
-    bmp_header[25] = (height >> 24) & 0xff;
+    write4bytes(bmp_header, 2, sizeof bmp_header + pixel_bytes);
+    write4bytes(bmp_header, 18, width);
+    write4bytes(bmp_header, 22, height);
+    write4bytes(bmp_header, 34, pixel_bytes);
 
     fout = fopen(file_name, "wb");
-    if (!fout) {
+    if (fout == NULL) {
         return -1;
     }
 
     /* write BMP header */
-    fwrite(bmp_header, sizeof(bmp_header), 1, fout);
+    if (fwrite(bmp_header, 1, sizeof bmp_header, fout) != sizeof bmp_header) {
+        result = -1;
+        goto close_file;
+    }
 
     /* write the whole pixel array into BMP file */
-    for (y = height - 1; y >= 0; y--) {
+    for (y = height; y > 0; y--) {
         /* pointer to the 1st pixel on scan line */
-        unsigned char *p = pixels + y * width * bpp;
-        for (x = 0; x < width; x++) {
+        const unsigned char *p = pixels + (size_t)(y - 1) * width * bpp;
+        for (x = 0; x < width; x++, p += bpp) {
             /* swap RGB color components as required by file format */
-            fwrite(p + 2, 1, 1, fout);
-            fwrite(p + 1, 1, 1, fout);
-            fwrite(p, 1, 1, fout);
-            /* move to next pixel on scan line */
-            p += bpp;
+            unsigned char bgr[3];
+            bgr[0] = p[2];
+            bgr[1] = p[1];
+            bgr[2] = p[0];
+            if (fwrite(bgr, 1, sizeof bgr, fout) != sizeof bgr) {
+                result = -1;
+                goto close_file;
+            }
         }
         /* write padding bytes to align row to 4-byte boundary */
-        if (row_padding > 0) {
-            fwrite(pad, 1, row_padding, fout);
+        if (fwrite(pad, 1, row_padding, fout) != row_padding) {
+            result = -1;
+            goto close_file;
         }
     }
-    fclose(fout);
-    return 0;
+
+close_file:
+    if (fclose(fout) == EOF) {
+        result = -1;
+    }
+    return result;
 }
 
 static const unsigned char true_color_tga_header[] = {
@@ -3657,6 +3679,10 @@ void palette_greens(unsigned char *palette) {
     }
 }
 
+/*
+ * Renders bunch of test images and writes it to both
+ * PPM and BMP files.
+ */
 int render_all_fractals(void) {
 #define WIDTH 512
 #define HEIGHT 512
