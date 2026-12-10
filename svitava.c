@@ -3768,6 +3768,40 @@ int render_all_fractals(void) {
     return 0;
 }
 
+int render_blended_images(void) {
+    unsigned char *palette = (unsigned char *)malloc(256 * 3);
+
+    image_t image1 = image_create(512, 512, RGBA);
+    image_t image2 = image_create(512, 512, RGBA);
+    image_t image3 = image_create(512, 512, RGBA);
+    image_t image4 = image_create(512, 512, RGBA);
+    image_t image5 = image_create(512, 512, RGBA);
+    image_t image6 = image_create(512, 512, RGBA);
+
+    palette_greens(palette);
+
+    render_test_rgb_image(&image1, palette, 0.0, 0.0, 0);
+    render_test_palette_image(&image2, palette, 0.0, 0.0, 255);
+
+    composite_horizontal_interlace(&image1, &image2, &image3);
+    composite_vertical_interlace(&image1, &image2, &image4);
+    /*
+    composite_interlace(&image1, &image2, &image5);
+    */
+    composite_blend(&image1, &image2, &image6);
+
+    image_export_bmp(WIDTH, HEIGHT, image1.pixels, "image1.bmp", 4);
+    image_export_bmp(WIDTH, HEIGHT, image2.pixels, "image2.bmp", 4);
+    image_export_bmp(WIDTH, HEIGHT, image3.pixels, "image3.bmp", 4);
+    image_export_bmp(WIDTH, HEIGHT, image4.pixels, "image4.bmp", 4);
+    image_export_bmp(WIDTH, HEIGHT, image5.pixels, "image5.bmp", 4);
+    image_export_bmp(WIDTH, HEIGHT, image6.pixels, "image6.bmp", 4);
+
+    printf("Main program has ended.\n");
+
+    return 0;
+}
+
 #ifndef NO_MAIN
 int main(int argc, char **argv) {
     const char *input = "mandelbrot.bmp";
@@ -3787,6 +3821,8 @@ int main(int argc, char **argv) {
         fprintf(stderr, "Failed to write %s\n", output);
         return EXIT_FAILURE;
     }
+    result = render_blended_images();
+    printf("Image blending demo returns %d\n", result);
     return EXIT_SUCCESS;
 }
 #endif
