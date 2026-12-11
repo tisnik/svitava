@@ -41,7 +41,7 @@ filter_vertical_sobel_operator_3x3
 
 Image compositors:
 --------------------
-composite_interlace
+composite_checkberboard_interlace
 composite_horizontal_interlace
 composite_vertical_interlace
 composite_blend
@@ -3785,9 +3785,7 @@ int render_blended_images(void) {
 
     composite_horizontal_interlace(&image1, &image2, &image3);
     composite_vertical_interlace(&image1, &image2, &image4);
-    /*
-    composite_interlace(&image1, &image2, &image5);
-    */
+    composite_checkberboard_interlace(&image1, &image2, &image5);
     composite_blend(&image1, &image2, &image6);
 
     image_export_bmp(WIDTH, HEIGHT, image1.pixels, "image1.bmp", 4);
