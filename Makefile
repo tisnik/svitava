@@ -24,7 +24,7 @@ $(EXENAME):	svitava.c
 	$(CC) $(CFLAGS) -o $@ $^ $(LFLAGS)
 
 $(TESTNAME):	test.c svitava.c
-	$(CC) -fprofile-arcs -ftest-coverage -DNO_MAIN test.c -o $(TESTNAME)
+	$(CC) $(LFLAGS) -fprofile-arcs -ftest-coverage -DNO_MAIN test.c -o $(TESTNAME)
 
 coverage.html:	test.gcda
 	gcovr --html-details coverage.html -e test.c
