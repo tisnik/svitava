@@ -3800,8 +3800,127 @@ int render_blended_images(void) {
     return 0;
 }
 
+/**
+ * Performs a demo drawing sequence on a 512×512 RGBA image, writes the result to "image1.bmp", and releases the image buffer.
+ *
+ * The routine creates an image, clears it, draws small colored pixel blocks, a horizontal and a vertical line,
+ * a series of straight lines, and a series of anti-aliased lines, then exports the image as a 24-bit BMP and frees memory.
+ *
+ * @returns 0 on success.
+ */
+int test_drawing_operations(void) {
+#define WIDTH 512
+#define HEIGHT 512
+
+    image_t image1 = image_create(512, 512, RGBA);
+
+    image_clear(&image1);
+    {
+        int x, y;
+        for (y = 0; y < 2; y++) {
+            for (x = 0; x < 2; x++) {
+                image_putpixel(&image1, 20 + x, 20 + y, 255, 0, 0, 0);
+                image_putpixel(&image1, 40 + x, 20 + y, 0, 255, 0, 0);
+                image_putpixel(&image1, 20 + x, 40 + y, 0, 0, 255, 0);
+                image_putpixel(&image1, 40 + x, 40 + y, 255, 255, 255, 0);
+            }
+        }
+    }
+
+    image_hline(&image1, 10, 500, 100, 255, 100, 100, 0);
+    image_vline(&image1, 10, 110, 500, 100, 100, 255, 0);
+    {
+        int y;
+        for (y = 120; y < 300; y += 20) {
+            image_line(&image1, 20, 120, 500, y, 255, 255, 255, 0);
+        }
+    }
+    {
+        int y;
+        for (y = 320; y < 500; y += 20) {
+            image_line_aa(&image1, 20, 320, 500, y, 255, 255, 255, 0);
+        }
+    }
+
+    image_export_bmp(WIDTH, HEIGHT, image1.pixels, "image1.bmp", image1.bpp);
+    image_export_ppm_binary(WIDTH, HEIGHT, image1.pixels, "image1.ppm");
+
+    {
+        image_t image2=image_clone(&image1);
+        filter_smooth_3x3_block(&image2);
+        image_export_bmp(WIDTH, HEIGHT, image2.pixels, "image2.bmp", image2.bpp);
+    }
+
+    {
+        image_t image3=image_clone(&image1);
+        filter_smooth_3x3_gauss(&image3);
+        image_export_bmp(WIDTH, HEIGHT, image3.pixels, "image3.bmp", image3.bpp);
+    }
+
+    {
+        image_t image4=image_clone(&image1);
+        filter_sharpen_3x3(&image4);
+        image_export_bmp(WIDTH, HEIGHT, image4.pixels, "image4.bmp", image4.bpp);
+    }
+
+    {
+        image_t image5=image_clone(&image1);
+        filter_edge_detection_3x3_1(&image5);
+        image_export_bmp(WIDTH, HEIGHT, image5.pixels, "image5.bmp", image5.bpp);
+    }
+
+    {
+        image_t image6=image_clone(&image1);
+        filter_edge_detection_3x3_2(&image6);
+        image_export_bmp(WIDTH, HEIGHT, image6.pixels, "image6.bmp", image6.bpp);
+    }
+
+    {
+        image_t image7=image_clone(&image1);
+        filter_edge_detection_3x3_3(&image7);
+        image_export_bmp(WIDTH, HEIGHT, image7.pixels, "image7.bmp", image7.bpp);
+    }
+
+    {
+        image_t image8=image_clone(&image1);
+        filter_horizontal_edge_detection_3x3(&image8);
+        image_export_bmp(WIDTH, HEIGHT, image8.pixels, "image8.bmp", image8.bpp);
+    }
+
+    {
+        image_t image9=image_clone(&image1);
+        filter_vertical_edge_detection_3x3(&image9);
+        image_export_bmp(WIDTH, HEIGHT, image9.pixels, "image9.bmp", image9.bpp);
+    }
+
+    {
+        image_t image10=image_clone(&image1);
+        filter_horizontal_sobel_operator_3x3(&image10);
+        image_export_bmp(WIDTH, HEIGHT, image10.pixels, "image10.bmp", image10.bpp);
+    }
+
+    {
+        image_t image11=image_clone(&image1);
+        filter_vertical_sobel_operator_3x3(&image11);
+        image_export_bmp(WIDTH, HEIGHT, image11.pixels, "image11.bmp", image11.bpp);
+    }
+
+    free(image1.pixels);
+    return 0;
+}
+
+/**
+ * Entry point for the program.
+ * @returns 0 on successful execution.
+ */
 #ifndef NO_MAIN
+/**
+ * Program entry point that executes the specified rendering operations.
+ *
+ * @returns Exit code produced by the test sequence (e.g., `0` on success).
+ */
 int main(int argc, char **argv) {
+    /*
     const char *input = "mandelbrot.bmp";
     const char *output = "mandelbrot2.bmp";
 
@@ -3822,5 +3941,10 @@ int main(int argc, char **argv) {
     result = render_blended_images();
     printf("Image blending demo returns %d\n", result);
     return EXIT_SUCCESS;
+    */
+    int result = test_drawing_operations();
+
+    return result;
 }
 #endif
+
