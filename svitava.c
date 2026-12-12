@@ -3497,8 +3497,8 @@ int render_circle_pattern_m(const image_t *image, const unsigned char *palette,
     double xmax = 150;
     double ymax = 150;
 
-    int    i, j;
-    double x1, y1;
+    unsigned int i, j;
+    double       x1, y1;
 
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
@@ -3536,8 +3536,8 @@ int render_circle_pattern_j(const image_t *image, const unsigned char *palette,
     double xmax = 150;
     double ymax = 150;
 
-    int    i, j;
-    double x1, y1;
+    unsigned int i, j;
+    double       x1, y1;
 
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
