@@ -1234,7 +1234,8 @@ void composite_blend(const image_t *src1, const image_t *src2, image_t *dest) {
  */
 void ppm_write_ascii_to_stream(unsigned int width, unsigned int height,
                                unsigned char *pixels, FILE *fout) {
-    int            x, y;
+    unsigned int   x;
+    int            y;
     unsigned char  r, g, b;
     unsigned char *p = pixels;
 
@@ -1256,7 +1257,8 @@ void ppm_write_ascii_to_stream(unsigned int width, unsigned int height,
 
 void ppm_write_binary_to_stream(unsigned int width, unsigned int height,
                                 unsigned char *pixels, FILE *fout) {
-    int            x, y;
+    unsigned int   x;
+    int            y;
     unsigned char  rgb[3];
     unsigned char *p = pixels;
 
@@ -1464,7 +1466,7 @@ int image_export_tga(unsigned int width, unsigned int height,
     FILE                *fout;
     const unsigned char *p = pixels;
     unsigned char        header[sizeof true_color_tga_header];
-    int                  i;
+    unsigned int         i;
 
     if (pixels == NULL || file_name == NULL) {
         return -1;
@@ -1617,7 +1619,7 @@ unsigned int read4bytes(const unsigned char *array, int offset) {
          | ((unsigned int)array[offset+3] << 24);
 }
 
-image_t image_import_bmp_from_stream(const char *file_name, FILE *fin) {
+image_t image_import_bmp_from_stream(FILE *fin) {
     image_t       image = {0, 0, 0, NULL};
     unsigned char bmp_header[54];
     int           width, height, bpp;
@@ -1716,7 +1718,7 @@ image_t image_import_bmp(const char *file_name) {
         return image;
     }
 
-    image = image_import_bmp_from_stream(file_name, fin);
+    image = image_import_bmp_from_stream(fin);
 
     if (fclose(fin) == EOF) {
         return image;
