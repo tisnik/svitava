@@ -1330,6 +1330,17 @@ int image_export_ppm_binary(unsigned int width, unsigned int height,
     return 0;
 }
 
+/**
+ * Writes the lowest four bytes of value into array, starting at offset,
+ * in little-endian order.
+ *
+ * The least significant byte is written to array[offset]. The caller must
+ * ensure that array has at least four writable bytes starting at offset.
+ *
+ * @param array  Destination byte array.
+ * @param offset Index at which to begin writing.
+ * @param value  Value whose lowest four bytes will be written.
+ */
 static void write4bytes(unsigned char *array, int offset, unsigned int value) {
     int i;
     for (i = 0; i < 4; i++) {
