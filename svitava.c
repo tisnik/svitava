@@ -1630,6 +1630,17 @@ FINALISE:
 }
 #endif
 
+/**
+ * Reads four bytes from array starting at offset and combines them into
+ * an unsigned integer in little-endian order.
+ *
+ * array[offset] supplies the least significant byte. The caller must ensure
+ * that array contains at least four readable bytes starting at offset.
+ *
+ * @param array  Source byte array.
+ * @param offset Index of the first byte to read.
+ * @return The four-byte value, interpreted as little-endian.
+ */
 unsigned int read4bytes(const unsigned char *array, int offset) {
     return (unsigned int)array[offset]
          | ((unsigned int)array[offset+1] << 8)
