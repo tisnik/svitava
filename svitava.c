@@ -1448,6 +1448,13 @@ close_file:
     return result;
 }
 
+/**
+ * TGA header template for an uncompressed 24-bit true-color image.
+ *
+ * The header specifies no image ID or color map, zero image-origin
+ * coordinates, and a top-left image origin. The width and height fields are
+ * initialized to zero and should be set before writing the header.
+ */
 static const unsigned char true_color_tga_header[] = {
     0x00,                   /* without image ID */
     0x00,                   /* color map type: without palette */
