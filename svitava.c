@@ -1648,6 +1648,21 @@ unsigned int read4bytes(const unsigned char *array, int offset) {
          | ((unsigned int)array[offset+3] << 24);
 }
 
+/**
+ * Imports a BMP image from the current position in a stream.
+ *
+ * Reads the 54-byte BMP header, checks the BMP signature, seeks to the
+ * declared pixel-data offset, and loads the pixel rows into an image.
+ * BMP rows are read from bottom to top, and their BGR components are stored
+ * in the image's RGB order. Row padding is skipped when required.
+ *
+ * On failure, prints an error message and returns an image with
+ * pixels == NULL. The caller retains ownership of fin; this function
+ * does not close it.
+ *
+ * @param fin Stream positioned at the beginning of a BMP file.
+ * @return The imported image, or an empty image if import fails.
+ */
 image_t image_import_bmp_from_stream(FILE *fin) {
     image_t       image = {0, 0, 0, NULL};
     unsigned char bmp_header[54];
@@ -1656,6 +1671,7 @@ image_t image_import_bmp_from_stream(FILE *fin) {
     size_t        read;
     int           x, y;
 
+    /* read the fixed-size BMP header. */
     read = fread(bmp_header, sizeof(bmp_header), 1, fin);
     if (read < 1) {
         puts("Can not read BMP header");
@@ -1663,16 +1679,19 @@ image_t image_import_bmp_from_stream(FILE *fin) {
     }
 
     /* validate BMP magic number */
+    /* check for the BMP file signature, "BM". */
     if (bmp_header[0] != 0x42 || bmp_header[1] != 0x4d) {
         puts("Not a valid BMP file");
         return image;
     }
 
+    /* extract image dimensions and convert bits per pixel to bytes per pixel. */
     width = read4bytes(bmp_header, 18);
     height = read4bytes(bmp_header, 22);
     bpp = bmp_header[28] >> 3;
 
     /* seek to the declared pixel-data start offset */
+    /* skip any bytes between the header and the pixel data. */
     {
         unsigned int pixel_offset = read4bytes(bmp_header, 10);
         if (pixel_offset > 54) {
@@ -1688,17 +1707,22 @@ image_t image_import_bmp_from_stream(FILE *fin) {
         return image;
     }
 
+    /* BMP scanlines are padded to a multiple of four bytes. */
     scanline = width * bpp;
 
     if (scanline % 4 == 0) {
+        /* read rows bottom-up; no row padding is needed. */
         for (y = height - 1; y >= 0; y--) {
             /* pointer to the 1st pixel on scan line */
             unsigned char *p = image.pixels + y * width * bpp;
+
             for (x = 0; x < width; x++) {
                 /* swap RGB color components as required by file format */
                 fread(p + 2, 1, 1, fin);
                 fread(p + 1, 1, 1, fin);
                 fread(p, 1, 1, fin);
+
+                /* skip the alpha/reserved byte for four-byte pixels. */
                 if (bpp == RGBA) {
                     fseek(fin, 1, SEEK_CUR);
                 }
@@ -1711,20 +1735,27 @@ image_t image_import_bmp_from_stream(FILE *fin) {
         char padding_array[4];
         int  padding = (4 - scanline % 4) & 0x03;
 
+        /* read each bottom-up row, then consume its alignment padding. */
         for (y = height - 1; y >= 0; y--) {
             /* pointer to the 1st pixel on scan line */
             unsigned char *p = image.pixels + y * width * bpp;
+
             for (x = 0; x < width; x++) {
                 /* swap RGB color components as required by file format */
                 fread(p + 2, 1, 1, fin);
                 fread(p + 1, 1, 1, fin);
                 fread(p, 1, 1, fin);
+
+                /* skip the alpha/reserved byte for four-byte pixels. */
                 if (bpp == RGBA) {
                     fseek(fin, 1, SEEK_CUR);
                 }
+
                 /* move to next pixel on scan line */
                 p += bpp;
             }
+
+            /* consume padding so the next row begins at its expected boundary. */
             read = fread(padding_array, padding, 1, fin);
             if (read < 1) {
                 free(image.pixels);
