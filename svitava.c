@@ -1769,6 +1769,16 @@ image_t image_import_bmp_from_stream(FILE *fin) {
     return image;
 }
 
+/**
+ * Imports a BMP image from a file.
+ *
+ * Opens file_name in binary read mode and passes the stream to
+ * image_import_bmp_from_stream. Returns the zero-initialized image_t
+ * if the file cannot be opened. The stream is closed before returning.
+ *
+ * @param file_name Path to the BMP file.
+ * @return The imported image, or a zero-initialized image if opening fails.
+ */
 image_t image_import_bmp(const char *file_name) {
     FILE   *fin;
     image_t image = {0, 0, 0, NULL};
