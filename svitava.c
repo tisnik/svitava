@@ -1953,7 +1953,7 @@ int render_mandelbrot(const image_t *image, const unsigned char *palette,
                 zx = zx2 - zy2 + cx;
                 i++;
             }
-            putpixel(&p, palette, i % 256);
+            putpixel(&p, palette, i & 0xff);
             cx += step_x;
         }
         cy += step_y;
@@ -2015,7 +2015,7 @@ int render_julia(const image_t *image, const unsigned char *palette,
                 zx = zx2 - zy2 + cx;
                 i++;
             }
-            putpixel(&p, palette, i % 256);
+            putpixel(&p, palette, i & 0xff);
             zx0 += step_x;
         }
         zy0 += step_y;
@@ -2082,7 +2082,7 @@ int render_mandelbrot_3(const image_t *image, const unsigned char *palette,
                 zy = zyn;
                 i++;
             }
-            putpixel(&p, palette, i % 256);
+            putpixel(&p, palette, i & 0xff);
             cx += step_x;
         }
         cy += step_y;
@@ -2154,7 +2154,7 @@ int render_julia_3(const image_t *image, const unsigned char *palette,
                 zy = zyn;
                 i++;
             }
-            putpixel(&p, palette, i % 256);
+            putpixel(&p, palette, i & 0xff);
             zx0 += step_x;
         }
         zy0 += step_y;
@@ -2223,7 +2223,7 @@ int render_mandelbrot_4(const image_t *image, const unsigned char *palette,
                 zx = zx4 - zy4 + cx;
                 i++;
             }
-            putpixel(&p, palette, i % 256);
+            putpixel(&p, palette, i & 0xff);
             cx += step_x;
         }
         cy += step_y;
@@ -2296,7 +2296,7 @@ int render_julia_4(const image_t *image, const unsigned char *palette,
                 zx = zx4 - zy4 + cx;
                 i++;
             }
-            putpixel(&p, palette, i % 256);
+            putpixel(&p, palette, i & 0xff);
             zx0 += step_x;
         }
         zy0 += step_y;
@@ -2363,7 +2363,7 @@ int render_barnsley_m1(const image_t *image, const unsigned char *palette,
                 zy = zyn;
                 i++;
             }
-            putpixel(&p, palette, i % 256);
+            putpixel(&p, palette, i & 0xff);
             cx += step_x;
         }
         cy += step_y;
@@ -2427,7 +2427,7 @@ int render_barnsley_j1(const image_t *image, const unsigned char *palette,
                 zy = zyn;
                 i++;
             }
-            putpixel(&p, palette, i % 256);
+            putpixel(&p, palette, i & 0xff);
             zx0 += step_x;
         }
         zy0 += step_y;
@@ -2498,7 +2498,7 @@ int render_barnsley_m2(const image_t *image, const unsigned char *palette,
                 zy = zyn;
                 i++;
             }
-            putpixel(&p, palette, i % 256);
+            putpixel(&p, palette, i & 0xff);
             cx += step_x;
         }
         cy += step_y;
@@ -2563,7 +2563,7 @@ int render_barnsley_j2(const image_t *image, const unsigned char *palette,
                 zy = zyn;
                 i++;
             }
-            putpixel(&p, palette, i % 256);
+            putpixel(&p, palette, i & 0xff);
             zx0 += step_x;
         }
         zy0 += step_y;
@@ -2634,7 +2634,7 @@ int render_barnsley_m3(const image_t *image, const unsigned char *palette,
                 zy = zyn;
                 i++;
             }
-            putpixel(&p, palette, i % 256);
+            putpixel(&p, palette, i & 0xff);
             cx += step_x;
         }
         cy += step_y;
@@ -2710,7 +2710,7 @@ int render_barnsley_j3(const image_t *image, const unsigned char *palette,
                 zy = zyn;
                 i++;
             }
-            putpixel(&p, palette, i % 256);
+            putpixel(&p, palette, i & 0xff);
             zx0 += step_x;
         }
         zy0 += step_y;
@@ -2775,7 +2775,7 @@ int render_magnet_m1(const image_t *image, const unsigned char *palette,
                 zy = 2.0 * zxn * zyn;
                 i++;
             }
-            putpixel(&p, palette, i % 256);
+            putpixel(&p, palette, i & 0xff);
             cx += (xmax - xmin) / image->width;
         }
         cy += (ymax - ymin) / image->height;
@@ -2843,7 +2843,7 @@ int render_magnet_j1(const image_t *image, const unsigned char *palette,
                 zy = 2.0 * zxn * zyn;
                 i++;
             }
-            putpixel(&p, palette, i);
+            putpixel(&p, palette, i & 0xff);
             zx0 += (xmax - xmin) / image->width;
         }
         zy0 += (ymax - ymin) / image->height;
@@ -2919,7 +2919,7 @@ int render_magnet_m2(const image_t *image, const unsigned char *palette,
                 }
                 i++;
             }
-            putpixel(&p, palette, i);
+            putpixel(&p, palette, i & 0xff);
             cx += (xmax - xmin) / image->width;
         }
         cy += (ymax - ymin) / image->height;
@@ -3003,7 +3003,7 @@ int render_magnet_j2(const image_t *image, const unsigned char *palette,
                 }
                 i++;
             }
-            putpixel(&p, palette, i);
+            putpixel(&p, palette, i & 0xff);
             cx0 += (xmax - xmin) / image->width;
         }
         cy0 += (ymax - ymin) / image->height;
@@ -3392,7 +3392,7 @@ int render_newton_m(const image_t *image, const unsigned char *palette,
                 zy = zyn;
                 i++;
             }
-            putpixel(&p, palette, i);
+            putpixel(&p, palette, i & 0xff);
             zx0 += (xmax - xmin) / image->width;
         }
         zy0 += (ymax - ymin) / image->height;
@@ -3466,7 +3466,7 @@ int render_newton_j(const image_t *image, const unsigned char *palette,
                 zy = zyn;
                 i++;
             }
-            putpixel(&p, palette, i);
+            putpixel(&p, palette, i & 0xff);
             zx0 += (xmax - xmin) / image->width;
         }
         zy0 += (ymax - ymin) / image->height;
