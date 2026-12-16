@@ -179,7 +179,7 @@ typedef int (*t_renderer)(const image_t       *image,
                           const unsigned char *palette,
                           double               px,
                           double               py,
-                          int                  maxiter);
+                          unsigned int         maxiter);
 
 /* All parameters passed to renderer as one structure. It allow us to simply run
  * the renderer in a separate thread. */
@@ -192,7 +192,7 @@ typedef struct {
     unsigned int   height;
     double         px;
     double         py;
-    int            maxiter;
+    unsigned int   maxiter;
 } renderer_parameters_t;
 
 /* Helper macros */
@@ -1835,7 +1835,7 @@ void putpixel(unsigned char **pixel, const unsigned char *palette,
  *          OK otherwise
  */
 int render_test_rgb_image(const image_t *image, const unsigned char *palette,
-                          double zx0, double zy0, int green) {
+                          double zx0, double zy0, unsigned int green) {
     unsigned int   i, j;
     unsigned char *p;
     unsigned int   div_x, div_y;
@@ -1878,7 +1878,7 @@ int render_test_rgb_image(const image_t *image, const unsigned char *palette,
  *          OK otherwise
  */
 int render_test_palette_image(const image_t *image, const unsigned char *palette,
-                              double zx0, double zy0, int maxiter) {
+                              double zx0, double zy0, unsigned int maxiter) {
     unsigned int   i, j;
     unsigned char *p;
     unsigned int   div_x;
@@ -1925,7 +1925,7 @@ int render_test_palette_image(const image_t *image, const unsigned char *palette
  *          OK otherwise
  */
 int render_mandelbrot(const image_t *image, const unsigned char *palette,
-                      double zx0, double zy0, int maxiter) {
+                      double zx0, double zy0, unsigned int maxiter) {
     unsigned int   x, y;
     double         cx, cy;
     double         xmin = -2.0, ymin = -1.5, xmax = 1.0, ymax = 1.5;
@@ -1987,7 +1987,7 @@ int render_mandelbrot(const image_t *image, const unsigned char *palette,
  *          OK otherwise
  */
 int render_julia(const image_t *image, const unsigned char *palette,
-                 double cx, double cy, int maxiter) {
+                 double cx, double cy, unsigned int maxiter) {
     unsigned int   x, y;
     double         zx0, zy0;
     double         xmin = -1.5, ymin = -1.5, xmax = 1.5, ymax = 1.5;
@@ -2049,7 +2049,7 @@ int render_julia(const image_t *image, const unsigned char *palette,
  *          OK otherwise
  */
 int render_mandelbrot_3(const image_t *image, const unsigned char *palette,
-                        double zx0, double zy0, int maxiter) {
+                        double zx0, double zy0, unsigned int maxiter) {
     unsigned int   x, y;
     double         cx, cy;
     double         xmin = -1.5, ymin = -1.5, xmax = 1.5, ymax = 1.5;
@@ -2121,7 +2121,7 @@ int render_mandelbrot_3(const image_t *image, const unsigned char *palette,
  *          OK otherwise
  */
 int render_julia_3(const image_t *image, const unsigned char *palette,
-                   double cx, double cy, int maxiter) {
+                   double cx, double cy, unsigned int maxiter) {
     unsigned int   x, y;
     double         zx0, zy0;
     double         step_x;
@@ -2189,7 +2189,7 @@ int render_julia_3(const image_t *image, const unsigned char *palette,
  *          OK otherwise
  */
 int render_mandelbrot_4(const image_t *image, const unsigned char *palette,
-                        double zx0, double zy0, int maxiter) {
+                        double zx0, double zy0, unsigned int maxiter) {
     unsigned int   x, y;
     double         cx, cy;
     double         xmin = -1.5, ymin = -1.5, xmax = 1.5, ymax = 1.5;
@@ -2262,7 +2262,7 @@ int render_mandelbrot_4(const image_t *image, const unsigned char *palette,
  *          OK otherwise
  */
 int render_julia_4(const image_t *image, const unsigned char *palette,
-                   double cx, double cy, int maxiter) {
+                   double cx, double cy, unsigned int maxiter) {
     unsigned int   x, y;
     double         zx0, zy0;
     double         step_x;
@@ -2327,7 +2327,7 @@ int render_julia_4(const image_t *image, const unsigned char *palette,
  *          OK otherwise
  */
 int render_barnsley_m1(const image_t *image, const unsigned char *palette,
-                       double zx0, double zy0, int maxiter) {
+                       double zx0, double zy0, unsigned int maxiter) {
     unsigned int   x, y;
     double         cx, cy;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
@@ -2391,7 +2391,7 @@ int render_barnsley_m1(const image_t *image, const unsigned char *palette,
  * escape or reaching `maxiter`.
  */
 int render_barnsley_j1(const image_t *image, const unsigned char *palette,
-                       double cx, double cy, int maxiter) {
+                       double cx, double cy, unsigned int maxiter) {
     unsigned int   x, y;
     double         zx0, zy0;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
@@ -2462,7 +2462,7 @@ int render_barnsley_j1(const image_t *image, const unsigned char *palette,
  *          OK otherwise
  */
 int render_barnsley_m2(const image_t *image, const unsigned char *palette,
-                       double zx0, double zy0, int maxiter) {
+                       double zx0, double zy0, unsigned int maxiter) {
     unsigned int   x, y;
     double         cx, cy;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
@@ -2527,7 +2527,7 @@ int render_barnsley_m2(const image_t *image, const unsigned char *palette,
  * number of iterations before escape or reaching maxiter.
  */
 int render_barnsley_j2(const image_t *image, const unsigned char *palette,
-                       double cx, double cy, int maxiter) {
+                       double cx, double cy, unsigned int maxiter) {
     unsigned int   x, y;
     double         zx0, zy0;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
@@ -2598,7 +2598,7 @@ int render_barnsley_j2(const image_t *image, const unsigned char *palette,
  *          OK otherwise
  */
 int render_barnsley_m3(const image_t *image, const unsigned char *palette,
-                       double zx0, double zy0, int maxiter) {
+                       double zx0, double zy0, unsigned int maxiter) {
     unsigned int   x, y;
     double         cx, cy;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
@@ -2674,7 +2674,7 @@ int render_barnsley_m3(const image_t *image, const unsigned char *palette,
  * @param maxiter Maximum number of iterations per pixel.
  */
 int render_barnsley_j3(const image_t *image, const unsigned char *palette,
-                       double cx, double cy, int maxiter) {
+                       double cx, double cy, unsigned int maxiter) {
     unsigned int   x, y;
     double         zx0, zy0;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
@@ -2738,7 +2738,7 @@ int render_barnsley_j3(const image_t *image, const unsigned char *palette,
  * per pixel.
  */
 int render_magnet_m1(const image_t *image, const unsigned char *palette,
-                      double zx0, double zy0, int maxiter) {
+                      double zx0, double zy0, unsigned int maxiter) {
     unsigned int   x, y;
     double         cx, cy;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
@@ -2812,7 +2812,7 @@ int render_magnet_m1(const image_t *image, const unsigned char *palette,
  * @param maxiter Maximum number of iterations per pixel.
  */
 int render_magnet_j1(const image_t *image, const unsigned char *palette,
-                      double cx, double cy, int maxiter) {
+                      double cx, double cy, unsigned int maxiter) {
     unsigned int   x, y;
     double         zx0, zy0;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
@@ -2871,7 +2871,7 @@ int render_magnet_j1(const image_t *image, const unsigned char *palette,
  * convergence, up to `maxiter`.
  */
 int render_magnet_m2(const image_t *image, const unsigned char *palette,
-                      double zx0, double zy0, int maxiter) {
+                      double zx0, double zy0, unsigned int maxiter) {
     unsigned int   x, y;
     double         cx, cy;
     double         xmin = -1.5, ymin = -2.0, xmax = 2.5, ymax = 2.0;
@@ -2955,7 +2955,7 @@ int render_magnet_m2(const image_t *image, const unsigned char *palette,
  * @param maxiter Maximum number of iterations per pixel.
  */
 int render_magnet_j2(const image_t *image, const unsigned char *palette,
-                      double cx, double cy, int maxiter) {
+                      double cx, double cy, unsigned int maxiter) {
     unsigned int   x, y;
     double         cx0, cy0;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
@@ -3031,7 +3031,7 @@ int render_magnet_j2(const image_t *image, const unsigned char *palette,
  * the provided pixel buffer.
  */
 int render_phoenix_m(const image_t *image, const unsigned char *palette,
-                      double zx0, double zy0, int maxiter) {
+                      double zx0, double zy0, unsigned int maxiter) {
     unsigned int   x, y;
     double         cx, cy;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
@@ -3093,7 +3093,7 @@ int render_phoenix_m(const image_t *image, const unsigned char *palette,
  * @param maxiter Maximum number of iterations for the fractal calculation.
  */
 int render_phoenix_j(const image_t *image, const unsigned char *palette,
-                     double cx, double cy, int maxiter) {
+                     double cx, double cy, unsigned int maxiter) {
     unsigned int   x, y;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
     unsigned char *p = image->pixels;
@@ -3146,7 +3146,7 @@ int render_phoenix_j(const image_t *image, const unsigned char *palette,
  * determines the color index used from the palette.
  */
 int render_mandelbrot_lambda(const image_t *image, const unsigned char *palette,
-                             double zx0, double zy0, int maxiter) {
+                             double zx0, double zy0, unsigned int maxiter) {
     unsigned int   x, y;
     double         cx, cy;
     double         xmin = -2.0, ymin = -2.5, xmax = 4.0, ymax = 2.5;
@@ -3195,7 +3195,7 @@ int render_mandelbrot_lambda(const image_t *image, const unsigned char *palette,
  * determines the color index used from the palette.
  */
 int render_lambda(const image_t *image, const unsigned char *palette,
-                  double cx, double cy, int maxiter) {
+                  double cx, double cy, unsigned int maxiter) {
     unsigned int   x, y;
     double         zx0, zy0;
     double         xmin = -1.0, ymin = -1.5, xmax = 2.0, ymax = 1.5;
@@ -3244,7 +3244,7 @@ int render_lambda(const image_t *image, const unsigned char *palette,
  * determines the color index used from the palette.
  */
 int render_manowar_m(const image_t *image, const unsigned char *palette,
-                     double zx0, double zy0, int maxiter) {
+                     double zx0, double zy0, unsigned int maxiter) {
     unsigned int   x, y;
     double         cx, cy;
     double         xmin = -1.5, ymin = -1.0, xmax = 0.5, ymax = 1.0;
@@ -3298,7 +3298,7 @@ int render_manowar_m(const image_t *image, const unsigned char *palette,
  * determines the color index used from the palette.
  */
 int render_manowar_j(const image_t *image, const unsigned char *palette,
-                     double cx, double cy, int maxiter) {
+                     double cx, double cy, unsigned int maxiter) {
     unsigned int   x, y;
     double         zx0, zy0;
     double         xmin = -1.5, ymin = -1.0, xmax = 0.5, ymax = 1.0;
@@ -3353,7 +3353,7 @@ int render_manowar_j(const image_t *image, const unsigned char *palette,
  * using the provided palette.
  */
 int render_newton_m(const image_t *image, const unsigned char *palette,
-                    double zx0_, double zy0_, int maxiter) {
+                    double zx0_, double zy0_, unsigned int maxiter) {
     unsigned int   x, y;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
     unsigned char *p = image->pixels;
@@ -3430,7 +3430,7 @@ int render_newton_m(const image_t *image, const unsigned char *palette,
  * @param maxiter Maximum number of Newton iterations per pixel.
  */
 int render_newton_j(const image_t *image, const unsigned char *palette,
-                    double cx, double cy, int maxiter) {
+                    double cx, double cy, unsigned int maxiter) {
     unsigned int   x, y;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
     unsigned char *p = image->pixels;
@@ -3497,7 +3497,7 @@ int render_newton_j(const image_t *image, const unsigned char *palette,
  * pattern. Colors are selected from the palette using the computed value.
  */
 int render_fm_synth_m(const image_t *image, const unsigned char *palette,
-                      double zx0, double zy0, int maxiter) {
+                      double zx0, double zy0, unsigned int maxiter) {
 #define LIMIT 100
     double xmin = -LIMIT, ymin = -LIMIT, xmax = LIMIT, ymax = LIMIT;
     double stepx = (xmax - xmin) / (double)image->width;
@@ -3515,7 +3515,7 @@ int render_fm_synth_m(const image_t *image, const unsigned char *palette,
     ENSURE_NON_EMPTY_IMAGE
     ENSURE_PROPER_PALETTE
 
-    int x, y;
+    unsigned int x, y;
 
     for (y = 0; y < image->height; y++) {
         double x1 = xmin;
@@ -3540,7 +3540,7 @@ int render_fm_synth_m(const image_t *image, const unsigned char *palette,
  * color variations. The palette is used to map computed values to RGB colors.
  */
 int render_fm_synth_j(const image_t *image, const unsigned char *palette,
-                      double cx, double cy, int maxiter) {
+                      double cx, double cy, unsigned int maxiter) {
 #define LIMIT 100
     double xmin = -LIMIT, ymin = -LIMIT, xmax = LIMIT, ymax = LIMIT;
     double stepx = (xmax - xmin) / (double)image->width;
@@ -3581,7 +3581,7 @@ int render_fm_synth_j(const image_t *image, const unsigned char *palette,
  * repeating circular bands using the provided palette.
  */
 int render_circle_pattern_m(const image_t *image, const unsigned char *palette,
-                            double zx0_, double zy0_, int maxiter) {
+                            double zx0_, double zy0_, unsigned int maxiter) {
     unsigned char *p = image->pixels;
 
     double xmin = -150;
@@ -3624,7 +3624,7 @@ int render_circle_pattern_m(const image_t *image, const unsigned char *palette,
  * repeating circular bands using the provided palette.
  */
 int render_circle_pattern_j(const image_t *image, const unsigned char *palette,
-                            double cx, double cy, int maxiter) {
+                            double cx, double cy, unsigned int maxiter) {
     unsigned char *p = image->pixels;
 
     double xmin = -150;
@@ -4014,7 +4014,6 @@ int test_drawing_operations(void) {
  * @returns Exit code produced by the test sequence (e.g., `0` on success).
  */
 int main(int argc, char **argv) {
-    /*
     const char *input = "mandelbrot.bmp";
     const char *output = "mandelbrot2.bmp";
 
@@ -4035,10 +4034,11 @@ int main(int argc, char **argv) {
     result = render_blended_images();
     printf("Image blending demo returns %d\n", result);
     return EXIT_SUCCESS;
-    */
+    /*
     int result = test_drawing_operations();
 
     return result;
+    */
 }
 #endif
 
