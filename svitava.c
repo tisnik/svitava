@@ -1915,7 +1915,7 @@ int render_test_palette_image(const image_t *image, const unsigned char *palette
  */
 int render_mandelbrot(const image_t *image, const unsigned char *palette,
                       double zx0, double zy0, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         cx, cy;
     double         xmin = -2.0, ymin = -1.5, xmax = 1.0, ymax = 1.5;
     double         step_x;
@@ -1977,7 +1977,7 @@ int render_mandelbrot(const image_t *image, const unsigned char *palette,
  */
 int render_julia(const image_t *image, const unsigned char *palette,
                  double cx, double cy, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         zx0, zy0;
     double         xmin = -1.5, ymin = -1.5, xmax = 1.5, ymax = 1.5;
     double         step_x;
@@ -2039,7 +2039,7 @@ int render_julia(const image_t *image, const unsigned char *palette,
  */
 int render_mandelbrot_3(const image_t *image, const unsigned char *palette,
                         double zx0, double zy0, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         cx, cy;
     double         xmin = -1.5, ymin = -1.5, xmax = 1.5, ymax = 1.5;
     double         step_x;
@@ -2111,7 +2111,7 @@ int render_mandelbrot_3(const image_t *image, const unsigned char *palette,
  */
 int render_julia_3(const image_t *image, const unsigned char *palette,
                    double cx, double cy, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         zx0, zy0;
     double         step_x;
     double         step_y;
@@ -2179,7 +2179,7 @@ int render_julia_3(const image_t *image, const unsigned char *palette,
  */
 int render_mandelbrot_4(const image_t *image, const unsigned char *palette,
                         double zx0, double zy0, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         cx, cy;
     double         xmin = -1.5, ymin = -1.5, xmax = 1.5, ymax = 1.5;
     double         step_x;
@@ -2252,7 +2252,7 @@ int render_mandelbrot_4(const image_t *image, const unsigned char *palette,
  */
 int render_julia_4(const image_t *image, const unsigned char *palette,
                    double cx, double cy, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         zx0, zy0;
     double         step_x;
     double         step_y;
@@ -2317,7 +2317,7 @@ int render_julia_4(const image_t *image, const unsigned char *palette,
  */
 int render_barnsley_m1(const image_t *image, const unsigned char *palette,
                        double zx0, double zy0, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         cx, cy;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
     double         step_x;
@@ -2381,7 +2381,7 @@ int render_barnsley_m1(const image_t *image, const unsigned char *palette,
  */
 int render_barnsley_j1(const image_t *image, const unsigned char *palette,
                        double cx, double cy, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         zx0, zy0;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
     double         step_x;
@@ -2452,7 +2452,7 @@ int render_barnsley_j1(const image_t *image, const unsigned char *palette,
  */
 int render_barnsley_m2(const image_t *image, const unsigned char *palette,
                        double zx0, double zy0, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         cx, cy;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
     double         step_x;
@@ -2517,7 +2517,7 @@ int render_barnsley_m2(const image_t *image, const unsigned char *palette,
  */
 int render_barnsley_j2(const image_t *image, const unsigned char *palette,
                        double cx, double cy, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         zx0, zy0;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
     double         step_x;
@@ -2588,7 +2588,7 @@ int render_barnsley_j2(const image_t *image, const unsigned char *palette,
  */
 int render_barnsley_m3(const image_t *image, const unsigned char *palette,
                        double zx0, double zy0, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         cx, cy;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
     double         step_x;
@@ -2664,7 +2664,7 @@ int render_barnsley_m3(const image_t *image, const unsigned char *palette,
  */
 int render_barnsley_j3(const image_t *image, const unsigned char *palette,
                        double cx, double cy, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         zx0, zy0;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
     double         step_x;
@@ -2728,7 +2728,7 @@ int render_barnsley_j3(const image_t *image, const unsigned char *palette,
  */
 int render_magnet_m1(const image_t *image, const unsigned char *palette,
                       double zx0, double zy0, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         cx, cy;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
     unsigned char *p;
@@ -2802,7 +2802,7 @@ int render_magnet_m1(const image_t *image, const unsigned char *palette,
  */
 int render_magnet_j1(const image_t *image, const unsigned char *palette,
                       double cx, double cy, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         zx0, zy0;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
     unsigned char *p = image->pixels;
@@ -2861,7 +2861,7 @@ int render_magnet_j1(const image_t *image, const unsigned char *palette,
  */
 int render_magnet_m2(const image_t *image, const unsigned char *palette,
                       double zx0, double zy0, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         cx, cy;
     double         xmin = -1.5, ymin = -2.0, xmax = 2.5, ymax = 2.0;
     unsigned char *p = image->pixels;
@@ -2945,7 +2945,7 @@ int render_magnet_m2(const image_t *image, const unsigned char *palette,
  */
 int render_magnet_j2(const image_t *image, const unsigned char *palette,
                       double cx, double cy, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         cx0, cy0;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
     unsigned char *p = image->pixels;
@@ -3021,7 +3021,7 @@ int render_magnet_j2(const image_t *image, const unsigned char *palette,
  */
 int render_phoenix_m(const image_t *image, const unsigned char *palette,
                       double zx0, double zy0, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         cx, cy;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
     unsigned char *p = image->pixels;
@@ -3083,7 +3083,7 @@ int render_phoenix_m(const image_t *image, const unsigned char *palette,
  */
 int render_phoenix_j(const image_t *image, const unsigned char *palette,
                      double cx, double cy, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
     unsigned char *p = image->pixels;
 
@@ -3136,7 +3136,7 @@ int render_phoenix_j(const image_t *image, const unsigned char *palette,
  */
 int render_mandelbrot_lambda(const image_t *image, const unsigned char *palette,
                              double zx0, double zy0, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         cx, cy;
     double         xmin = -2.0, ymin = -2.5, xmax = 4.0, ymax = 2.5;
     unsigned char *p = image->pixels;
@@ -3185,7 +3185,7 @@ int render_mandelbrot_lambda(const image_t *image, const unsigned char *palette,
  */
 int render_lambda(const image_t *image, const unsigned char *palette,
                   double cx, double cy, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         zx0, zy0;
     double         xmin = -1.0, ymin = -1.5, xmax = 2.0, ymax = 1.5;
     unsigned char *p = image->pixels;
@@ -3234,7 +3234,7 @@ int render_lambda(const image_t *image, const unsigned char *palette,
  */
 int render_manowar_m(const image_t *image, const unsigned char *palette,
                      double zx0, double zy0, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         cx, cy;
     double         xmin = -1.5, ymin = -1.0, xmax = 0.5, ymax = 1.0;
     unsigned char *p = image->pixels;
@@ -3288,7 +3288,7 @@ int render_manowar_m(const image_t *image, const unsigned char *palette,
  */
 int render_manowar_j(const image_t *image, const unsigned char *palette,
                      double cx, double cy, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         zx0, zy0;
     double         xmin = -1.5, ymin = -1.0, xmax = 0.5, ymax = 1.0;
     unsigned char *p = image->pixels;
@@ -3343,7 +3343,7 @@ int render_manowar_j(const image_t *image, const unsigned char *palette,
  */
 int render_newton_m(const image_t *image, const unsigned char *palette,
                     double zx0_, double zy0_, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
     unsigned char *p = image->pixels;
 
@@ -3417,7 +3417,7 @@ int render_newton_m(const image_t *image, const unsigned char *palette,
  */
 int render_newton_j(const image_t *image, const unsigned char *palette,
                     double cx, double cy, int maxiter) {
-    int            x, y;
+    unsigned int   x, y;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
     unsigned char *p = image->pixels;
 
@@ -3531,7 +3531,7 @@ int render_fm_synth_j(const image_t *image, const unsigned char *palette,
     double         y1 = ymin;
     unsigned char *p = image->pixels;
 
-    int x, y;
+    unsigned int x, y;
 
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
@@ -3767,13 +3767,10 @@ int render_all_fractals(void) {
     /* NOTE: parameters array must remain valid until all threads complete.
        Do not return from this function until pthread_join completes for all threads. */
     static renderer_parameters_t parameters[] = {
-        /*
         {"Test pattern #1",    "test_palette.bmp",      render_test_palette_image, palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
         {"Test pattern #2",    "test_rgba_1.bmp",       render_test_rgb_image,     palette, WIDTH, HEIGHT, 0.0, 0.0, 0},
         {"Test pattern #3",    "test_rgba_2.bmp",       render_test_rgb_image,     palette, WIDTH, HEIGHT, 0.0, 0.0, 255},
-        */
         {"Classic Mandelbrot", "mandelbrot.bmp",        render_mandelbrot,         palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
-        /*
         {"Classic Julia",      "julia.bmp",             render_julia,              palette, WIDTH, HEIGHT, -0.207190825000000012496, 0.676656624999999999983, 1000},
         {"Mandelbrot z=z^3+c", "mandelbrot_3.bmp",      render_mandelbrot_3,       palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
         {"Julia z=z^3+c",      "julia_3.bmp",           render_julia_3,            palette, WIDTH, HEIGHT, 0.12890625, -0.796875, 1000},
@@ -3801,7 +3798,6 @@ int render_all_fractals(void) {
         {"FM synth J",         "fm_synth_j.bmp",        render_fm_synth_j,        palette, WIDTH, HEIGHT, 0.5, 0.5, 1000},
         {"Circle pattern M",   "circle_pattern_m.bmp",  render_circle_pattern_m,  palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
         {"Circle pattern J",   "circle_pattern_j.bmp",  render_circle_pattern_j,  palette, WIDTH, HEIGHT, 0.5, 0.5, 1000},
-        */
     };
 
     palette_greens(palette);
