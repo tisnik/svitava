@@ -1388,12 +1388,12 @@ int image_export_bmp(unsigned int width, unsigned int height, unsigned char *pix
         0x00, 0x00, 0x00, 0x00, /* color palette */
         0x00, 0x00, 0x00, 0x00, /* important colors */
     };
-    FILE *fout;
+    FILE        *fout;
     unsigned int x, y;
     unsigned int row_bytes, row_padding, pixel_bytes;
 
     unsigned char pad[3] = {0, 0, 0};
-    int result = 0;
+    int           result = 0;
 
     if (pixels == NULL || file_name == NULL ||
         width == 0 || height == 0 || width > MAX_WIDTH || height > MAX_HEIGHT ||
@@ -2738,7 +2738,7 @@ int render_barnsley_j3(const image_t *image, const unsigned char *palette,
  * per pixel.
  */
 int render_magnet_m1(const image_t *image, const unsigned char *palette,
-                      double zx0, double zy0, unsigned int maxiter) {
+                     double zx0, double zy0, unsigned int maxiter) {
     unsigned int   x, y;
     double         cx, cy;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
@@ -2812,7 +2812,7 @@ int render_magnet_m1(const image_t *image, const unsigned char *palette,
  * @param maxiter Maximum number of iterations per pixel.
  */
 int render_magnet_j1(const image_t *image, const unsigned char *palette,
-                      double cx, double cy, unsigned int maxiter) {
+                     double cx, double cy, unsigned int maxiter) {
     unsigned int   x, y;
     double         zx0, zy0;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
@@ -2871,7 +2871,7 @@ int render_magnet_j1(const image_t *image, const unsigned char *palette,
  * convergence, up to `maxiter`.
  */
 int render_magnet_m2(const image_t *image, const unsigned char *palette,
-                      double zx0, double zy0, unsigned int maxiter) {
+                     double zx0, double zy0, unsigned int maxiter) {
     unsigned int   x, y;
     double         cx, cy;
     double         xmin = -1.5, ymin = -2.0, xmax = 2.5, ymax = 2.0;
@@ -2955,7 +2955,7 @@ int render_magnet_m2(const image_t *image, const unsigned char *palette,
  * @param maxiter Maximum number of iterations per pixel.
  */
 int render_magnet_j2(const image_t *image, const unsigned char *palette,
-                      double cx, double cy, unsigned int maxiter) {
+                     double cx, double cy, unsigned int maxiter) {
     unsigned int   x, y;
     double         cx0, cy0;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
@@ -3031,7 +3031,7 @@ int render_magnet_j2(const image_t *image, const unsigned char *palette,
  * the provided pixel buffer.
  */
 int render_phoenix_m(const image_t *image, const unsigned char *palette,
-                      double zx0, double zy0, unsigned int maxiter) {
+                     double zx0, double zy0, unsigned int maxiter) {
     unsigned int   x, y;
     double         cx, cy;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
@@ -3657,7 +3657,6 @@ int render_circle_pattern_j(const image_t *image, const unsigned char *palette,
     return OK;
 }
 
-
 /*
  * Calculates the selected fractal and save it to disk.
  */
@@ -3940,61 +3939,61 @@ int test_drawing_operations(void) {
     image_export_ppm_binary(WIDTH, HEIGHT, image1.pixels, "image1.ppm");
 
     {
-        image_t image2=image_clone(&image1);
+        image_t image2 = image_clone(&image1);
         filter_smooth_3x3_block(&image2);
         image_export_bmp(WIDTH, HEIGHT, image2.pixels, "image2.bmp", image2.bpp);
     }
 
     {
-        image_t image3=image_clone(&image1);
+        image_t image3 = image_clone(&image1);
         filter_smooth_3x3_gauss(&image3);
         image_export_bmp(WIDTH, HEIGHT, image3.pixels, "image3.bmp", image3.bpp);
     }
 
     {
-        image_t image4=image_clone(&image1);
+        image_t image4 = image_clone(&image1);
         filter_sharpen_3x3(&image4);
         image_export_bmp(WIDTH, HEIGHT, image4.pixels, "image4.bmp", image4.bpp);
     }
 
     {
-        image_t image5=image_clone(&image1);
+        image_t image5 = image_clone(&image1);
         filter_edge_detection_3x3_1(&image5);
         image_export_bmp(WIDTH, HEIGHT, image5.pixels, "image5.bmp", image5.bpp);
     }
 
     {
-        image_t image6=image_clone(&image1);
+        image_t image6 = image_clone(&image1);
         filter_edge_detection_3x3_2(&image6);
         image_export_bmp(WIDTH, HEIGHT, image6.pixels, "image6.bmp", image6.bpp);
     }
 
     {
-        image_t image7=image_clone(&image1);
+        image_t image7 = image_clone(&image1);
         filter_edge_detection_3x3_3(&image7);
         image_export_bmp(WIDTH, HEIGHT, image7.pixels, "image7.bmp", image7.bpp);
     }
 
     {
-        image_t image8=image_clone(&image1);
+        image_t image8 = image_clone(&image1);
         filter_horizontal_edge_detection_3x3(&image8);
         image_export_bmp(WIDTH, HEIGHT, image8.pixels, "image8.bmp", image8.bpp);
     }
 
     {
-        image_t image9=image_clone(&image1);
+        image_t image9 = image_clone(&image1);
         filter_vertical_edge_detection_3x3(&image9);
         image_export_bmp(WIDTH, HEIGHT, image9.pixels, "image9.bmp", image9.bpp);
     }
 
     {
-        image_t image10=image_clone(&image1);
+        image_t image10 = image_clone(&image1);
         filter_horizontal_sobel_operator_3x3(&image10);
         image_export_bmp(WIDTH, HEIGHT, image10.pixels, "image10.bmp", image10.bpp);
     }
 
     {
-        image_t image11=image_clone(&image1);
+        image_t image11 = image_clone(&image1);
         filter_vertical_sobel_operator_3x3(&image11);
         image_export_bmp(WIDTH, HEIGHT, image11.pixels, "image11.bmp", image11.bpp);
     }
@@ -4041,4 +4040,3 @@ int main(int argc, char **argv) {
     */
 }
 #endif
-
