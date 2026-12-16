@@ -145,6 +145,10 @@ palette_greens
 
 #define MIN_FP_VALUE 1.0e-100
 
+#define UNUSED(x) (void)(x)
+
+
+
 /* ABI type definitions */
 
 /**
@@ -1836,6 +1840,9 @@ int render_test_rgb_image(const image_t *image, const unsigned char *palette,
     unsigned char *p;
     unsigned int   div_x, div_y;
 
+    UNUSED(zx0);
+    UNUSED(zy0);
+
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
     ENSURE_NON_EMPTY_IMAGE
@@ -1875,6 +1882,10 @@ int render_test_palette_image(const image_t *image, const unsigned char *palette
     unsigned int   i, j;
     unsigned char *p;
     unsigned int   div_x;
+
+    UNUSED(zx0);
+    UNUSED(zy0);
+    UNUSED(maxiter);
 
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
@@ -3352,6 +3363,9 @@ int render_newton_m(const image_t *image, const unsigned char *palette,
 
     double zy0 = ymin;
 
+    UNUSED(zx0_);
+    UNUSED(zy0_);
+
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
     ENSURE_NON_EMPTY_IMAGE
@@ -3492,6 +3506,10 @@ int render_fm_synth_m(const image_t *image, const unsigned char *palette,
     double         y1 = ymin;
     unsigned char *p = image->pixels;
 
+    UNUSED(zx0);
+    UNUSED(zy0);
+    UNUSED(maxiter);
+
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
     ENSURE_NON_EMPTY_IMAGE
@@ -3533,6 +3551,8 @@ int render_fm_synth_j(const image_t *image, const unsigned char *palette,
 
     unsigned int x, y;
 
+    UNUSED(maxiter);
+
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
     ENSURE_NON_EMPTY_IMAGE
@@ -3572,6 +3592,10 @@ int render_circle_pattern_m(const image_t *image, const unsigned char *palette,
     unsigned int i, j;
     double       x1, y1;
 
+    UNUSED(zx0_);
+    UNUSED(zy0_);
+    UNUSED(maxiter);
+
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
     ENSURE_NON_EMPTY_IMAGE
@@ -3610,6 +3634,8 @@ int render_circle_pattern_j(const image_t *image, const unsigned char *palette,
 
     unsigned int i, j;
     double       x1, y1;
+
+    UNUSED(maxiter);
 
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
