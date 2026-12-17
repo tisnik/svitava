@@ -4091,8 +4091,18 @@ int main(int argc, char **argv) {
     }
 
     if (options.image_blending) {
+        puts("Starting image blending demo");
         result = render_blended_images();
         printf("Image blending demo returns %d\n", result);
+        if (result != EXIT_SUCCESS) {
+            return result;
+        }
+    }
+
+    if (options.drawing_operations) {
+        puts("Starting drawing operations demo");
+        int result = test_drawing_operations();
+        printf("Drawing operations demo returns %d\n", result);
         if (result != EXIT_SUCCESS) {
             return result;
         }
@@ -4117,7 +4127,6 @@ int main(int argc, char **argv) {
     }
     */
     /*
-    int result = test_drawing_operations();
 
     return result;
     */
