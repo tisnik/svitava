@@ -4090,9 +4090,18 @@ int main(int argc, char **argv) {
         return result;
     }
 
+    if (options.image_blending) {
+        result = render_blended_images();
+        printf("Image blending demo returns %d\n", result);
+        if (result != EXIT_SUCCESS) {
+            return result;
+        }
+    }
+
     const char *input = "mandelbrot.bmp";
     const char *output = "mandelbrot2.bmp";
 
+    /*
     render_all_fractals();
     image_t image = image_import_bmp(input);
 
@@ -4106,9 +4115,7 @@ int main(int argc, char **argv) {
         fprintf(stderr, "Failed to write %s\n", output);
         return EXIT_FAILURE;
     }
-    result = render_blended_images();
-    printf("Image blending demo returns %d\n", result);
-    return EXIT_SUCCESS;
+    */
     /*
     int result = test_drawing_operations();
 
