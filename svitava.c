@@ -121,6 +121,7 @@ palette_greens
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <getopt.h>
 
 #ifdef SUPPORT_PNG
 #include <png.h>
@@ -4002,6 +4003,74 @@ int test_drawing_operations(void) {
     return 0;
 }
 
+/* command line options */
+typedef struct {
+    int render_all_fractals;
+    int drawing_operations;
+    int image_blending;
+    int image_loading;
+    int verbose;
+} Options;
+
+/* Print the command-line syntax and the expected address format. */
+static void display_usage(const char *program)
+{
+    fprintf(stderr,
+        "Usage: %s name_of_xex_file "
+        "[--mem-dump-before from:to] "
+        "[--mem-dump-after from:to]\n"
+        "Addresses are hexadecimal 16-bit values; for example, 1000:1FFF.\n",
+        program);
+}
+
+/* Parse command-line arguments and fill the supplied Options structure.
+ * Returns 0 on success or EXIT_FAILURE if an argument is invalid.
+ */
+int parse_cli_options(int argc, char *argv[], Options *options) {
+    static struct option long_options[] = {
+        {"render-all-fractals", no_argument, NULL, 'a'},
+        {"drawing-operations-demo", no_argument, NULL, 'd'},
+        {"image-blending-demo", no_argument, NULL, 'b'},
+        {"image-loading-demo", no_argument, NULL, 'l'},
+        {"verbose", no_argument, NULL, 'v'},
+        {"help", no_argument, NULL, 'h'},
+        {NULL, 0, NULL, 0}};
+
+    int option;
+    while ((option = getopt_long(argc, argv, "adblvh", long_options, NULL)) != -1) {
+
+        switch (option) {
+            case 'h':
+                display_usage(argv[0]);
+                return EXIT_SUCCESS;
+            case 'a':
+                options->render_all_fractals = 1;
+                break;
+
+            case 'd':
+                options->drawing_operations = 1;
+                break;
+
+            case 'b':
+                options->image_blending = 1;
+                break;
+
+            case 'l':
+                options->image_loading = 1;
+                break;
+
+            case 'v':
+                options->verbose = 1;
+                break;
+
+            default:
+                puts("Unknown command line option");
+                return EXIT_FAILURE;
+        }
+    }
+    return EXIT_SUCCESS;
+}
+
 /**
  * Entry point for the program.
  * @returns 0 on successful execution.
@@ -4013,12 +4082,19 @@ int test_drawing_operations(void) {
  * @returns Exit code produced by the test sequence (e.g., `0` on success).
  */
 int main(int argc, char **argv) {
+    Options options = {0};
+
+    int result = parse_cli_options(argc, argv, &options);
+
+    if (result != EXIT_SUCCESS) {
+        return result;
+    }
+
     const char *input = "mandelbrot.bmp";
     const char *output = "mandelbrot2.bmp";
 
     render_all_fractals();
     image_t image = image_import_bmp(input);
-    int     result;
 
     if (image.pixels == NULL) {
         fprintf(stderr, "Failed to read %s\n", input);
