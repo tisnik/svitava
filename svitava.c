@@ -3936,70 +3936,93 @@ int test_drawing_operations(void) {
         }
     }
 
-    image_export_bmp(WIDTH, HEIGHT, image1.pixels, "image1.bmp", image1.bpp);
-    image_export_ppm_binary(WIDTH, HEIGHT, image1.pixels, "image1.ppm");
+    image_export_bmp(WIDTH, HEIGHT, image1.pixels, "drawing.bmp", image1.bpp);
+
+    free(image1.pixels);
+    return 0;
+}
+
+int test_filter_operations(void) {
+#define WIDTH 512
+#define HEIGHT 512
+    static unsigned char palette[256 * 3];
+    renderer_parameters_t parameters = {"Classic Mandelbrot", "mandelbrot.bmp", render_mandelbrot, palette, WIDTH, HEIGHT, 0.0, 0.0, 1000};
+    palette_greens(palette);
+    render_and_save(&parameters);
+
+    image_t image1 = image_import_bmp("mandelbrot.bmp");
 
     {
         image_t image2 = image_clone(&image1);
         filter_smooth_3x3_block(&image2);
-        image_export_bmp(WIDTH, HEIGHT, image2.pixels, "image2.bmp", image2.bpp);
+        image_export_bmp(WIDTH, HEIGHT, image2.pixels, "filter_smooth_3x3_block.bmp", image2.bpp);
+        free(image2.pixels);
     }
 
     {
         image_t image3 = image_clone(&image1);
         filter_smooth_3x3_gauss(&image3);
-        image_export_bmp(WIDTH, HEIGHT, image3.pixels, "image3.bmp", image3.bpp);
+        image_export_bmp(WIDTH, HEIGHT, image3.pixels, "filter_smooth_3x3_gauss.bmp", image3.bpp);
+        free(image3.pixels);
     }
 
     {
         image_t image4 = image_clone(&image1);
         filter_sharpen_3x3(&image4);
-        image_export_bmp(WIDTH, HEIGHT, image4.pixels, "image4.bmp", image4.bpp);
+        image_export_bmp(WIDTH, HEIGHT, image4.pixels, "filter_sharpen_3x3.bmp", image4.bpp);
+        free(image4.pixels);
     }
 
     {
         image_t image5 = image_clone(&image1);
         filter_edge_detection_3x3_1(&image5);
-        image_export_bmp(WIDTH, HEIGHT, image5.pixels, "image5.bmp", image5.bpp);
+        image_export_bmp(WIDTH, HEIGHT, image5.pixels, "filter_edge_detection_1.bmp", image5.bpp);
+        free(image5.pixels);
     }
 
     {
         image_t image6 = image_clone(&image1);
         filter_edge_detection_3x3_2(&image6);
-        image_export_bmp(WIDTH, HEIGHT, image6.pixels, "image6.bmp", image6.bpp);
+        image_export_bmp(WIDTH, HEIGHT, image6.pixels, "filter_edge_detection_2.bmp", image6.bpp);
+        free(image6.pixels);
     }
 
     {
         image_t image7 = image_clone(&image1);
         filter_edge_detection_3x3_3(&image7);
-        image_export_bmp(WIDTH, HEIGHT, image7.pixels, "image7.bmp", image7.bpp);
+        image_export_bmp(WIDTH, HEIGHT, image7.pixels, "filter_edge_detection_3.bmp", image7.bpp);
+        free(image7.pixels);
     }
 
     {
         image_t image8 = image_clone(&image1);
         filter_horizontal_edge_detection_3x3(&image8);
-        image_export_bmp(WIDTH, HEIGHT, image8.pixels, "image8.bmp", image8.bpp);
+        image_export_bmp(WIDTH, HEIGHT, image8.pixels, "filter_horizontal_edge_detection.bmp", image8.bpp);
+        free(image8.pixels);
     }
 
     {
         image_t image9 = image_clone(&image1);
         filter_vertical_edge_detection_3x3(&image9);
-        image_export_bmp(WIDTH, HEIGHT, image9.pixels, "image9.bmp", image9.bpp);
+        image_export_bmp(WIDTH, HEIGHT, image9.pixels, "filter_vertical_edge_detection.bmp", image9.bpp);
+        free(image9.pixels);
     }
 
     {
         image_t image10 = image_clone(&image1);
         filter_horizontal_sobel_operator_3x3(&image10);
-        image_export_bmp(WIDTH, HEIGHT, image10.pixels, "image10.bmp", image10.bpp);
+        image_export_bmp(WIDTH, HEIGHT, image10.pixels, "filter_horizontal_sobel_operator.bmp", image10.bpp);
+        free(image10.pixels);
     }
 
     {
         image_t image11 = image_clone(&image1);
         filter_vertical_sobel_operator_3x3(&image11);
-        image_export_bmp(WIDTH, HEIGHT, image11.pixels, "image11.bmp", image11.bpp);
+        image_export_bmp(WIDTH, HEIGHT, image11.pixels, "filter_vertical_sobel_operator.bmp", image11.bpp);
+        free(image11.pixels);
     }
-
     free(image1.pixels);
+
     return 0;
 }
 
@@ -4009,6 +4032,7 @@ typedef struct {
     int drawing_operations;
     int image_blending;
     int image_loading;
+    int image_filtering;
     int verbose;
 } Options;
 
@@ -4030,6 +4054,7 @@ int parse_cli_options(int argc, char *argv[], Options *options) {
     static struct option long_options[] = {
         {"render-all-fractals", no_argument, NULL, 'a'},
         {"drawing-operations-demo", no_argument, NULL, 'd'},
+        {"image-filtering-demo", no_argument, NULL, 'f'},
         {"image-blending-demo", no_argument, NULL, 'b'},
         {"image-loading-demo", no_argument, NULL, 'l'},
         {"verbose", no_argument, NULL, 'v'},
@@ -4037,14 +4062,19 @@ int parse_cli_options(int argc, char *argv[], Options *options) {
         {NULL, 0, NULL, 0}};
 
     int option;
-    while ((option = getopt_long(argc, argv, "adblvh", long_options, NULL)) != -1) {
+    while ((option = getopt_long(argc, argv, "adbflvh", long_options, NULL)) != -1) {
 
         switch (option) {
             case 'h':
                 display_usage(argv[0]);
                 return EXIT_SUCCESS;
+
             case 'a':
                 options->render_all_fractals = 1;
+                break;
+
+            case 'f':
+                options->image_filtering = 1;
                 break;
 
             case 'd':
@@ -4094,6 +4124,15 @@ int main(int argc, char **argv) {
         puts("Starting image blending demo");
         result = render_blended_images();
         printf("Image blending demo returns %d\n", result);
+        if (result != EXIT_SUCCESS) {
+            return result;
+        }
+    }
+
+    if (options.image_filtering) {
+        puts("Starting image filtering demo");
+        result = test_filter_operations();
+        printf("Image filtering demo returns %d\n", result);
         if (result != EXIT_SUCCESS) {
             return result;
         }
