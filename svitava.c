@@ -475,6 +475,15 @@ int image_putpixel_max(image_t *image, int x, int y, unsigned char r, unsigned c
     return OK;
 }
 
+static void image_putpixel_max_wide(image_t *image, long long x, long long y,
+                                    unsigned char r, unsigned char g,
+                                    unsigned char b, unsigned char a) {
+    if (x < INT_MIN || x > INT_MAX || y < INT_MIN || y > INT_MAX) {
+        return;
+    }
+    image_putpixel_max(image, (int)x, (int)y, r, g, b, a);
+}
+
 /**
  * Retrieve the RGBA components of the pixel at (x, y).
  *
@@ -789,8 +798,8 @@ int image_line_aa(image_t *image, int x1, int y1, int x2, int y2, unsigned char 
         }
         c2 = 255 - c1;
         /* TODO: fast putpixel function w/o any checks */
-        image_putpixel_max(image, x + xp, y + yp, (r * c1) / 255, (g * c1) / 255, (b * c1) / 255, a);
-        image_putpixel_max(image, x, y, (r * c2) / 255, (g * c2) / 255, (b * c2) / 255, a);
+        image_putpixel_max_wide(image, x + xp, y + yp, (r * c1) / 255, (g * c1) / 255, (b * c1) / 255, a);
+        image_putpixel_max_wide(image, x, y, (r * c2) / 255, (g * c2) / 255, (b * c2) / 255, a);
         e = e + p;
         x += xdelta;
         y += ydelta;
