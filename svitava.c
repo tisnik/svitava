@@ -639,9 +639,11 @@ static int line_outside_image_area(const image_t *image, int x1, int y1, int x2,
  *          OK otherwise
  */
 int image_line(image_t *image, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
-    int dx = abs(x2 - x1), sx = x1 < x2 ? 1 : -1;
-    int dy = abs(y2 - y1), sy = y1 < y2 ? 1 : -1;
-    int err = (dx > dy ? dx : -dy) / 2, e2;
+    long long dx = llabs((long long)x2 - x1);
+    long long dy = llabs((long long)y2 - y1);
+    long long err = (dx > dy ? dx : -dy) / 2, e2;
+    int sx = x1 < x2 ? 1 : -1;
+    int sy = y1 < y2 ? 1 : -1;
 
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
@@ -697,11 +699,11 @@ int image_line(image_t *image, int x1, int y1, int x2, int y2, unsigned char r, 
  *          OK otherwise
  */
 int image_line_aa(image_t *image, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
-    int    dx = x2 - x1;
-    int    dy = y2 - y1;
+    long long dx = (long long)x2 - x1;
+    long long dy = (long long)y2 - y1;
     double s, p, e = 0.0;
-    int    x, y, xdelta, ydelta, xpdelta, ypdelta, xp, yp;
-    int    i, imin, imax;
+    long long x, y, i, imin, imax;
+    int xdelta, ydelta, xpdelta, ypdelta, xp, yp;
 
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
@@ -736,7 +738,7 @@ int image_line_aa(image_t *image, int x1, int y1, int x2, int y2, unsigned char 
     }
 
     /* iterate along the dominant (longer) axis */
-    if (abs(dx) > abs(dy)) {
+    if (llabs(dx) > llabs(dy)) {
         s = (double)dy / (double)dx; /* slope: rise over run */
         imin = x1;
         imax = x2;
