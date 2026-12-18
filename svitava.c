@@ -16,10 +16,10 @@
 
 /*
 build as shared library:
-    gcc -shared -Wl,-soname,svitava -o svitava.so -fPIC svitava.c
+    gcc -shared -Wl,-soname,svitava -o svitava.so -fPIC svitava.c -lm
 
 build as executable:
-    gcc -lm -o svitava svitava.c
+    gcc -o svitava svitava.c -lm
 */
 
 /*
@@ -122,6 +122,7 @@ palette_greens
 #include <stdlib.h>
 #include <string.h>
 #include <getopt.h>
+#include <limits.h>
 
 #ifdef SUPPORT_PNG
 #include <png.h>
@@ -1706,6 +1707,11 @@ image_t image_import_bmp_from_stream(FILE *fin) {
     height = read4bytes(bmp_header, 22);
     bpp = bmp_header[28] >> 3;
 
+    if (bpp != RGB && bpp != RGBA) {
+        fprintf(stderr, "Unsupported bits per pixel: %d\n", bpp);
+        return image;
+    }
+
     /* seek to the declared pixel-data start offset */
     /* skip any bytes between the header and the pixel data. */
     {
@@ -1740,6 +1746,7 @@ image_t image_import_bmp_from_stream(FILE *fin) {
 
                 /* skip the alpha/reserved byte for four-byte pixels. */
                 if (bpp == RGBA) {
+                    *(p+3) = 0xff; /* alpha */
                     fseek(fin, 1, SEEK_CUR);
                 }
                 /* move to next pixel on scan line */
@@ -1764,6 +1771,7 @@ image_t image_import_bmp_from_stream(FILE *fin) {
 
                 /* skip the alpha/reserved byte for four-byte pixels. */
                 if (bpp == RGBA) {
+                    *(p+3) = 0xff; /* alpha */
                     fseek(fin, 1, SEEK_CUR);
                 }
 
