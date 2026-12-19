@@ -1873,12 +1873,20 @@ int render_test_rgb_image(const image_t *image, const unsigned char *palette,
     div_x = image->width / 256;
     div_y = image->height / 256;
 
+    /* avoid dividing by zero for smaller images */
+    if (image->width < 256) {
+        div_x = 1;
+    }
+    if (image->height < 256) {
+        div_x = 1;
+    }
+
     for (j = 0; j < image->height; j++) {
         for (i = 0; i < image->width; i++) {
             *p++ = i / div_x;
             *p++ = green;
             *p++ = j / div_y;
-            p++;
+            *p++ = 0xff; /* alpha */
         }
     }
     return OK;
