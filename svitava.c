@@ -1928,10 +1928,15 @@ int render_test_palette_image(const image_t *image, const unsigned char *palette
     p = image->pixels;
     div_x = image->width / 256;
 
+    /* avoid dividing by zero */
+    if (image->width < 256) {
+        div_x = 1;
+    }
+
     for (j = 0; j < image->height; j++) {
         for (i = 0; i < image->width; i++) {
             int color = i / div_x;
-            putpixel(&p, palette, color);
+            putpixel(&p, palette, color & 0xff);
         }
     }
     return OK;
