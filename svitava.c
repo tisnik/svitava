@@ -3895,14 +3895,17 @@ int render_all_fractals(void) {
 }
 
 int render_blended_images(void) {
-    unsigned char *palette = (unsigned char *)malloc(256 * 3);
+#define WIDTH 512
+#define HEIGHT 512
+    static unsigned char palette[256 * 3];
+    int result;
 
-    image_t image1 = image_create(512, 512, RGBA);
-    image_t image2 = image_create(512, 512, RGBA);
-    image_t image3 = image_create(512, 512, RGBA);
-    image_t image4 = image_create(512, 512, RGBA);
-    image_t image5 = image_create(512, 512, RGBA);
-    image_t image6 = image_create(512, 512, RGBA);
+    image_t image1 = image_create(WIDTH, HEIGHT, RGBA);
+    image_t image2 = image_create(WIDTH, HEIGHT, RGBA);
+    image_t image3 = image_create(WIDTH, HEIGHT, RGBA);
+    image_t image4 = image_create(WIDTH, HEIGHT, RGBA);
+    image_t image5 = image_create(WIDTH, HEIGHT, RGBA);
+    image_t image6 = image_create(WIDTH, HEIGHT, RGBA);
 
     palette_greens(palette);
 
@@ -3914,14 +3917,49 @@ int render_blended_images(void) {
     composite_checkberboard_interlace(&image1, &image2, &image5);
     composite_blend(&image1, &image2, &image6);
 
-    image_export_bmp(WIDTH, HEIGHT, image1.pixels, "image1.bmp", 4);
-    image_export_bmp(WIDTH, HEIGHT, image2.pixels, "image2.bmp", 4);
-    image_export_bmp(WIDTH, HEIGHT, image3.pixels, "image3.bmp", 4);
-    image_export_bmp(WIDTH, HEIGHT, image4.pixels, "image4.bmp", 4);
-    image_export_bmp(WIDTH, HEIGHT, image5.pixels, "image5.bmp", 4);
-    image_export_bmp(WIDTH, HEIGHT, image6.pixels, "image6.bmp", 4);
+    result = image_export_bmp(WIDTH, HEIGHT, image1.pixels, "image1.bmp", 4);
+    free(image1.pixels);
+    if (result != 0) {
+        fprintf(stderr, "Image writing error");
+        return result;
+    }
 
-    printf("Main program has ended.\n");
+    result = image_export_bmp(WIDTH, HEIGHT, image2.pixels, "image2.bmp", 4);
+    free(image2.pixels);
+    if (result != 0) {
+        fprintf(stderr, "Image writing error");
+        return result;
+    }
+
+    result = image_export_bmp(WIDTH, HEIGHT, image3.pixels, "image3.bmp", 4);
+    free(image3.pixels);
+    if (result != 0) {
+        fprintf(stderr, "Image writing error");
+        return result;
+    }
+
+    result = image_export_bmp(WIDTH, HEIGHT, image4.pixels, "image4.bmp", 4);
+    free(image4.pixels);
+    if (result != 0) {
+        fprintf(stderr, "Image writing error");
+        return result;
+    }
+
+    result = image_export_bmp(WIDTH, HEIGHT, image5.pixels, "image5.bmp", 4);
+    free(image5.pixels);
+    if (result != 0) {
+        fprintf(stderr, "Image writing error");
+        return result;
+    }
+
+    result = image_export_bmp(WIDTH, HEIGHT, image6.pixels, "image6.bmp", 4);
+    free(image6.pixels);
+    if (result != 0) {
+        fprintf(stderr, "Image writing error");
+        return result;
+    }
+
+    printf("Blending demo finished");
 
     return 0;
 }
