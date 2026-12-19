@@ -3975,6 +3975,7 @@ int render_blended_images(void) {
 int test_drawing_operations(void) {
 #define WIDTH 512
 #define HEIGHT 512
+    int result;
 
     image_t image1 = image_create(512, 512, RGBA);
 
@@ -4006,9 +4007,14 @@ int test_drawing_operations(void) {
         }
     }
 
-    image_export_bmp(WIDTH, HEIGHT, image1.pixels, "drawing.bmp", image1.bpp);
-
+    result = image_export_bmp(WIDTH, HEIGHT, image1.pixels, "drawing.bmp", image1.bpp);
     free(image1.pixels);
+
+    if (result != 0) {
+        fprintf(stderr, "Image writing error");
+        return result;
+    }
+
     return 0;
 }
 
