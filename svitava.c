@@ -574,19 +574,38 @@ int image_getpixel(const image_t *image, int x, int y, unsigned char *r, unsigne
  *          INVALID_COORDINATES when pixel coordinate(s) are out of range
  *          OK otherwise
  */
-int image_hline(image_t *image, int x1, int x2, int y, unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
-    int x, fromX = MIN(x1, x2), toX = MAX(x1, x2);
+int image_hline(image_t *image, int x1, int x2, int y,
+                unsigned char r, unsigned char g, unsigned char b,
+                unsigned char a) {
+    int x;
+    int fromX = MIN(x1, x2);
+    int toX = MAX(x1, x2);
 
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
 
-    if (fromX < 0 || y < 0 || toX >= (int)image->width || y >= (int)image->height) {
+    if (y < 0 || y >= (int)image->height) {
         return INVALID_COORDINATES;
     }
+
+    /* clip the line to the image's horizontal bounds. */
+    if (fromX < 0) {
+        fromX = 0;
+    }
+    if (toX >= (int)image->width) {
+        toX = (int)image->width - 1;
+    }
+
+    /* the line does not intersect the image. */
+    if (fromX > toX) {
+        return INVALID_COORDINATES;
+    }
+
     for (x = fromX; x <= toX; x++) {
         /* all checks were performed previously */
         image_putpixel_fast(image, x, y, r, g, b, a);
     }
+
     return OK;
 }
 
@@ -4055,7 +4074,7 @@ int test_drawing_operations_2(void) {
     {
         int x, y;
         x = -50;
-        for (y = 0; y < 100; y+=10) {
+        for (y = 0; y < 150; y+=10) {
             image_hline(&image1, x, x+WIDTH-50, y, 255, 100, 100, 0);
             x += 10;
         }
