@@ -4174,6 +4174,7 @@ typedef struct {
     int image_blending;
     int image_loading;
     int image_filtering;
+    int display_help;
     int verbose;
 } Options;
 
@@ -4181,10 +4182,12 @@ typedef struct {
 static void display_usage(const char *program)
 {
     fprintf(stderr,
-        "Usage: %s name_of_xex_file "
-        "[--mem-dump-before from:to] "
-        "[--mem-dump-after from:to]\n"
-        "Addresses are hexadecimal 16-bit values; for example, 1000:1FFF.\n",
+        "Usage: %s [options] "
+        "--drawing-operations-demo  run a demo utilizing all drawing operations\n"
+        "--image-filtering-demo     run a demo with all filters\n"
+        "--image-blending-demo      run a demo using all image blending modes\n"
+        "--image-loading-demo       run a demo that exports and then imports an image\n"
+        "--help                     show this help\n",
         program);
 }
 
@@ -4207,8 +4210,8 @@ int parse_cli_options(int argc, char *argv[], Options *options) {
 
         switch (option) {
             case 'h':
-                display_usage(argv[0]);
-                return EXIT_SUCCESS;
+                options->display_help = 1;
+                break;
 
             case 'a':
                 options->render_all_fractals = 1;
@@ -4259,6 +4262,11 @@ int main(int argc, char **argv) {
 
     if (result != EXIT_SUCCESS) {
         return result;
+    }
+
+    if (options.display_help) {
+        display_usage(argv[0]);
+        return EXIT_SUCCESS;
     }
 
     if (options.image_blending) {
