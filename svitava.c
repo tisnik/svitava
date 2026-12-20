@@ -476,6 +476,22 @@ int image_putpixel_max(image_t *image, int x, int y, unsigned char r, unsigned c
     return OK;
 }
 
+/**
+ * Calls `image_putpixel_max` when the coordinates fit in an `int`.
+ *
+ * Coordinates outside the `int` range are ignored, avoiding overflow during
+ * conversion. Coordinates within that range are passed to
+ * `image_putpixel_max`, which also ignores coordinates outside the image
+ * bounds. The return status from `image_putpixel_max` is discarded.
+ *
+ * @param image Target image.
+ * @param x X coordinate of the pixel.
+ * @param y Y coordinate of the pixel.
+ * @param r Red component candidate.
+ * @param g Green component candidate.
+ * @param b Blue component candidate.
+ * @param a Alpha component to write.
+ */
 static void image_putpixel_max_wide(image_t *image, long long x, long long y,
                                     unsigned char r, unsigned char g,
                                     unsigned char b, unsigned char a) {
