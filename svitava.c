@@ -3981,19 +3981,19 @@ int render_blended_images(void) {
 }
 
 /**
- * Performs a demo drawing sequence on a 512×512 RGBA image, writes the result to "image1.bmp", and releases the image buffer.
+ * Performs a demo drawing sequence on a 512×512 RGBA image, writes the result to "drawing1.bmp", and releases the image buffer.
  *
  * The routine creates an image, clears it, draws small colored pixel blocks, a horizontal and a vertical line,
  * a series of straight lines, and a series of anti-aliased lines, then exports the image as a 24-bit BMP and frees memory.
  *
  * @returns 0 on success.
  */
-int test_drawing_operations(void) {
+int test_drawing_operations_1(void) {
 #define WIDTH 512
 #define HEIGHT 512
     int result;
 
-    image_t image1 = image_create(512, 512, RGBA);
+    image_t image1 = image_create(WIDTH, HEIGHT, RGBA);
 
     image_clear(&image1);
     {
@@ -4008,6 +4008,7 @@ int test_drawing_operations(void) {
         }
     }
 
+    /* horizontal and vertical line there are within the image area */
     image_hline(&image1, 10, 500, 100, 255, 100, 100, 0);
     image_vline(&image1, 10, 110, 500, 100, 100, 255, 0);
     {
@@ -4023,7 +4024,53 @@ int test_drawing_operations(void) {
         }
     }
 
-    result = image_export_bmp(WIDTH, HEIGHT, image1.pixels, "drawing.bmp", image1.bpp);
+    result = image_export_bmp(WIDTH, HEIGHT, image1.pixels, "drawing1.bmp", image1.bpp);
+    free(image1.pixels);
+
+    if (result != 0) {
+        fprintf(stderr, "Image writing error");
+        return result;
+    }
+
+    return 0;
+}
+
+/**
+ * Performs a demo drawing sequence on a 512×512 RGBA image, writes the result to "drawing2.bmp", and releases the image buffer.
+ *
+ * The routine creates an image, clears it, draws lines with coordinates within and outside the drawing area.
+ * a series of straight lines, and a series of anti-aliased lines, then exports the image as a 24-bit BMP and frees memory.
+ *
+ * @returns 0 on success.
+ */
+int test_drawing_operations_2(void) {
+#define WIDTH 512
+#define HEIGHT 512
+    int result;
+
+    image_t image1 = image_create(WIDTH, HEIGHT, RGBA);
+
+    image_clear(&image1);
+    /* horizontal lines that begins outside left border or ends outside right border */
+    {
+        int x, y;
+        x = -50;
+        for (y = 0; y < 100; y+=10) {
+            image_hline(&image1, x, x+WIDTH-50, y, 255, 100, 100, 0);
+            x += 10;
+        }
+    }
+
+    /* horizontal lines that might begin or end outside left and right borders */
+    {
+        int xd = 0, y;
+        for (y = 210; y < 510; y+=10) {
+            image_hline(&image1, WIDTH/2-xd, WIDTH/2+xd, y, 100, 100, 255, 0);
+            xd += 10;
+        }
+    }
+
+    result = image_export_bmp(WIDTH, HEIGHT, image1.pixels, "drawing2.bmp", image1.bpp);
     free(image1.pixels);
 
     if (result != 0) {
@@ -4305,17 +4352,22 @@ int main(int argc, char **argv) {
 
     if (options.drawing_operations) {
         puts("Starting drawing operations demo");
-        int result = test_drawing_operations();
-        printf("Drawing operations demo returns %d\n", result);
+        int result = test_drawing_operations_1();
+        printf("Drawing operations demo #1 returns %d\n", result);
+        if (result != EXIT_SUCCESS) {
+            return result;
+        }
+        result = test_drawing_operations_2();
+        printf("Drawing operations demo #2 returns %d\n", result);
         if (result != EXIT_SUCCESS) {
             return result;
         }
     }
 
-    const char *input = "mandelbrot.bmp";
-    const char *output = "mandelbrot2.bmp";
 
     /*
+    const char *input = "mandelbrot.bmp";
+    const char *output = "mandelbrot2.bmp";
     render_all_fractals();
     image_t image = image_import_bmp(input);
 
