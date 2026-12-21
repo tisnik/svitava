@@ -4436,7 +4436,7 @@ int main(int argc, char **argv) {
 
     if (options.drawing_operations) {
         puts("Starting drawing operations demo");
-        int result = test_drawing_operations_1();
+        result = test_drawing_operations_1();
         printf("Drawing operations demo #1 returns %d\n", result);
         if (result != EXIT_SUCCESS) {
             return result;
@@ -4453,11 +4453,20 @@ int main(int argc, char **argv) {
         }
     }
 
+    if (options.render_all_fractals) {
+        puts("Starting rendering all fractals");
+        result = render_all_fractals();
+        printf("Render all fractals demo returns %d\n", result);
+        if (result != EXIT_SUCCESS) {
+            return result;
+        }
+    }
+
+    return EXIT_SUCCESS;
 
     /*
     const char *input = "mandelbrot.bmp";
     const char *output = "mandelbrot2.bmp";
-    render_all_fractals();
     image_t image = image_import_bmp(input);
 
     if (image.pixels == NULL) {
