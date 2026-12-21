@@ -4406,6 +4406,7 @@ int main(int argc, char **argv) {
     Options options = {0};
 
     int result = parse_cli_options(argc, argv, &options);
+    int operations_performed = 0;
 
     if (result != EXIT_SUCCESS) {
         return result;
@@ -4423,6 +4424,7 @@ int main(int argc, char **argv) {
         if (result != EXIT_SUCCESS) {
             return result;
         }
+        operations_performed++;
     }
 
     if (options.image_filtering) {
@@ -4432,6 +4434,7 @@ int main(int argc, char **argv) {
         if (result != EXIT_SUCCESS) {
             return result;
         }
+        operations_performed++;
     }
 
     if (options.drawing_operations) {
@@ -4451,6 +4454,7 @@ int main(int argc, char **argv) {
         if (result != EXIT_SUCCESS) {
             return result;
         }
+        operations_performed++;
     }
 
     if (options.render_all_fractals) {
@@ -4460,6 +4464,14 @@ int main(int argc, char **argv) {
         if (result != EXIT_SUCCESS) {
             return result;
         }
+        operations_performed++;
+    }
+
+    if (operations_performed==0) {
+        puts("No operation selected");
+        display_usage(argv[0]);
+    } else {
+        printf("Performed %d operations\n", operations_performed);
     }
 
     return EXIT_SUCCESS;
