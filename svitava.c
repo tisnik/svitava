@@ -4165,6 +4165,34 @@ int test_drawing_operations_3(void) {
     return 0;
 }
 
+/**
+ * @brief Runs the drawing operations demos in sequence.
+ *
+ * Prints each demo's return value and stops at the first demo that fails.
+ *
+ * @return EXIT_SUCCESS if all demos succeed; otherwise, the return value of
+ *         the first failing demo.
+ */
+int test_drawing_operations(void) {
+    int result;
+    result = test_drawing_operations_1();
+    printf("Drawing operations demo #1 returns %d\n", result);
+    if (result != EXIT_SUCCESS) {
+        return result;
+    }
+    result = test_drawing_operations_2();
+    printf("Drawing operations demo #2 returns %d\n", result);
+    if (result != EXIT_SUCCESS) {
+        return result;
+    }
+    result = test_drawing_operations_3();
+    printf("Drawing operations demo #3 returns %d\n", result);
+    if (result != EXIT_SUCCESS) {
+        return result;
+    }
+    return EXIT_SUCCESS;
+}
+
 int test_filter_operations(void) {
 #define WIDTH 512
 #define HEIGHT 512
@@ -4439,18 +4467,7 @@ int main(int argc, char **argv) {
 
     if (options.drawing_operations) {
         puts("Starting drawing operations demo");
-        result = test_drawing_operations_1();
-        printf("Drawing operations demo #1 returns %d\n", result);
-        if (result != EXIT_SUCCESS) {
-            return result;
-        }
-        result = test_drawing_operations_2();
-        printf("Drawing operations demo #2 returns %d\n", result);
-        if (result != EXIT_SUCCESS) {
-            return result;
-        }
-        result = test_drawing_operations_3();
-        printf("Drawing operations demo #3 returns %d\n", result);
+        result = test_drawing_operations();
         if (result != EXIT_SUCCESS) {
             return result;
         }
