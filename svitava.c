@@ -4057,7 +4057,7 @@ int test_drawing_operations_1(void) {
 /**
  * Performs a demo drawing sequence on a 512×512 RGBA image, writes the result to "drawing2.bmp", and releases the image buffer.
  *
- * The routine creates an image, clears it, draws lines with coordinates within and outside the drawing area.
+ * The routine creates an image, clears it, draws horizontal lines with coordinates within and outside the drawing area.
  * a series of straight lines, and a series of anti-aliased lines, then exports the image as a 24-bit BMP and frees memory.
  *
  * @returns 0 on success.
@@ -4090,6 +4090,52 @@ int test_drawing_operations_2(void) {
     }
 
     result = image_export_bmp(WIDTH, HEIGHT, image1.pixels, "drawing2.bmp", image1.bpp);
+    free(image1.pixels);
+
+    if (result != 0) {
+        fprintf(stderr, "Image writing error");
+        return result;
+    }
+
+    return 0;
+}
+
+/**
+ * Performs a demo drawing sequence on a 512×512 RGBA image, writes the result to "drawing3.bmp", and releases the image buffer.
+ *
+ * The routine creates an image, clears it, draws vertical lines with coordinates within and outside the drawing area.
+ * a series of straight lines, and a series of anti-aliased lines, then exports the image as a 24-bit BMP and frees memory.
+ *
+ * @returns 0 on success.
+ */
+int test_drawing_operations_3(void) {
+#define WIDTH 512
+#define HEIGHT 512
+    int result;
+
+    image_t image1 = image_create(WIDTH, HEIGHT, RGBA);
+
+    image_clear(&image1);
+    /* horizontal lines that begins outside left border or ends outside right border */
+    {
+        int x, y;
+        y = -50;
+        for (x = 0; x < 150; x+=10) {
+            image_vline(&image1, x, y, y+HEIGHT-50, 255, 100, 100, 0);
+            y += 10;
+        }
+    }
+
+    /* horizontal lines that might begin or end outside left and right borders */
+    {
+        int x, yd = 0;
+        for (x = 210; x < 510; x+=10) {
+            image_vline(&image1, x, HEIGHT/2-yd, HEIGHT/2+yd, 100, 100, 255, 0);
+            yd += 10;
+        }
+    }
+
+    result = image_export_bmp(WIDTH, HEIGHT, image1.pixels, "drawing3.bmp", image1.bpp);
     free(image1.pixels);
 
     if (result != 0) {
@@ -4378,6 +4424,11 @@ int main(int argc, char **argv) {
         }
         result = test_drawing_operations_2();
         printf("Drawing operations demo #2 returns %d\n", result);
+        if (result != EXIT_SUCCESS) {
+            return result;
+        }
+        result = test_drawing_operations_3();
+        printf("Drawing operations demo #3 returns %d\n", result);
         if (result != EXIT_SUCCESS) {
             return result;
         }
