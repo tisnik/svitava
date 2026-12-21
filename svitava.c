@@ -629,19 +629,38 @@ int image_hline(image_t *image, int x1, int x2, int y,
  *          INVALID_COORDINATES when pixel coordinate(s) are out of range
  *          OK otherwise
  */
-int image_vline(image_t *image, int x, int y1, int y2, unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
-    int y, fromY = MIN(y1, y2), toY = MAX(y1, y2);
+int image_vline(image_t *image, int x, int y1, int y2,
+                unsigned char r, unsigned char g, unsigned char b,
+                unsigned char a) {
+    int y;
+    int fromY = MIN(y1, y2);
+    int toY = MAX(y1, y2);
 
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
 
-    if (fromY < 0 || x < 0 || toY >= (int)image->height || x >= (int)image->width) {
+    if (x < 0 || x >= (int)image->width) {
         return INVALID_COORDINATES;
     }
+
+    /* clip the line to the image's vertical bounds. */
+    if (fromY < 0) {
+        fromY = 0;
+    }
+    if (toY >= (int)image->height) {
+        toY = (int)image->height - 1;
+    }
+
+    /* the line does not intersect the image. */
+    if (fromY > toY) {
+        return INVALID_COORDINATES;
+    }
+
     for (y = fromY; y <= toY; y++) {
         /* all checks were performed previously */
         image_putpixel_fast(image, x, y, r, g, b, a);
     }
+
     return OK;
 }
 
