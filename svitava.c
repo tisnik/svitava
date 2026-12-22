@@ -206,6 +206,9 @@ typedef struct {
         if (image->pixels == NULL) {    \
             return NULL_PIXELS_POINTER; \
         }                               \
+        if (image->bpp != GRAYSCALE && image->bpp != RGB && image->bpp != RGBA) { \
+            return INVALID_IMAGE_TYPE;  \
+        }                               \
     } while (0);
 
 #define ENSURE_PROPER_PALETTE            \
