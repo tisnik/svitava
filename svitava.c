@@ -739,6 +739,62 @@ int image_line(image_t *image, int x1, int y1, int x2, int y2, unsigned char r, 
 }
 
 /**
+ * Draws a horizontal line using maximum-channel blending.
+ *
+ * The line includes both endpoints, regardless of their order. Its x range
+ * is clipped to the image bounds. Returns INVALID_COORDINATES if y is outside
+ * the image or if the line does not intersect the image; otherwise returns OK.
+ *
+ * @param image Target image to draw into.
+ * @param x1 One end x coordinate of the line.
+ * @param x2 Other end x coordinate of the line.
+ * @param y Y coordinate of the line.
+ * @param r Red component candidate.
+ * @param g Green component candidate.
+ * @param b Blue component candidate.
+ * @param a Alpha component to write.
+ *
+ * @returns INVALID_COORDINATES when the line is outside the image;
+ *          NULL_IMAGE_POINTER when the input image is NULL
+ *          NULL_PIXELS_POINTER when pixels are not allocated,
+ *          OK otherwise.
+ */
+int image_hline_aa(image_t *image, int x1, int x2, int y,
+                   unsigned char r, unsigned char g, unsigned char b,
+                   unsigned char a) {
+    long long fromX = x1 < x2 ? x1 : x2;
+    long long toX = x1 > x2 ? x1 : x2;
+    long long x;
+
+    /* Only properly-created images are accepted */
+    ENSURE_PROPER_IMAGE_STRUCTURE
+
+    if (y < 0 || y >= (int)image->height) {
+        return INVALID_COORDINATES;
+    }
+
+    /* clip the line to the image's horizontal bounds. */
+    if (fromX < 0) {
+        fromX = 0;
+    }
+    if (toX >= (long long)image->width) {
+        toX = (long long)image->width - 1;
+    }
+
+    /* the line does not intersect the image. */
+    if (fromX > toX) {
+        return INVALID_COORDINATES;
+    }
+
+    for (x = fromX; x <= toX; x++) {
+        /* all checks were performed previously */
+        image_putpixel_max_wide(image, x, y, r, g, b, a);
+    }
+
+    return OK;
+}
+
+/**
  * Draws an anti-aliased straight line between two points into an RGBA image.
  *
  * The line is rasterized with sub-pixel intensity distribution so adjacent pixels
