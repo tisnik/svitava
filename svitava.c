@@ -795,6 +795,62 @@ int image_hline_aa(image_t *image, int x1, int x2, int y,
 }
 
 /**
+ * Draws a vertical line using maximum-channel blending.
+ *
+ * The line includes both endpoints, regardless of their order. Its y range
+ * is clipped to the image bounds. Returns INVALID_COORDINATES if x is outside
+ * the image or if the line does not intersect the image; otherwise returns OK.
+ *
+ * @param image Target image to draw into.
+ * @param x X coordinate of the line.
+ * @param y1 One end y coordinate of the line.
+ * @param y2 Other end y coordinate of the line.
+ * @param r Red component candidate.
+ * @param g Green component candidate.
+ * @param b Blue component candidate.
+ * @param a Alpha component to write.
+ *
+ * @returns NULL_IMAGE_POINTER when the input image is NULL
+ *          NULL_PIXELS_POINTER when pixels are not allocated,
+ *          INVALID_COORDINATES when the line is outside the image;
+ *          OK otherwise.
+ */
+int image_vline_aa(image_t *image, int x, int y1, int y2,
+                   unsigned char r, unsigned char g, unsigned char b,
+                   unsigned char a) {
+    long long fromY = y1 < y2 ? y1 : y2;
+    long long toY = y1 > y2 ? y1 : y2;
+    long long y;
+
+    /* Only properly-created images are accepted */
+    ENSURE_PROPER_IMAGE_STRUCTURE
+
+    if (x < 0 || x >= (int)image->width) {
+        return INVALID_COORDINATES;
+    }
+
+    /* clip the line to the image's vertical bounds. */
+    if (fromY < 0) {
+        fromY = 0;
+    }
+    if (toY >= (long long)image->height) {
+        toY = (long long)image->height - 1;
+    }
+
+    /* the line does not intersect the image. */
+    if (fromY > toY) {
+        return INVALID_COORDINATES;
+    }
+
+    for (y = fromY; y <= toY; y++) {
+        /* all checks were performed previously */
+        image_putpixel_max_wide(image, x, y, r, g, b, a);
+    }
+
+    return OK;
+}
+
+/**
  * Draws an anti-aliased straight line between two points into an RGBA image.
  *
  * The line is rasterized with sub-pixel intensity distribution so adjacent pixels
