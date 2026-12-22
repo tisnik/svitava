@@ -891,12 +891,12 @@ int image_line_aa(image_t *image, int x1, int y1, int x2, int y2, unsigned char 
 
     /* strict vertical line does not have to be anti-aliased */
     if (x1 == x2) {
-        return image_vline(image, x1, y1, y2, r, g, b, a);
+        return image_vline_aa(image, x1, y1, y2, r, g, b, a);
     }
 
     /* strict horizontal line does not have to be anti-aliased */
     if (y1 == y2) {
-        return image_hline(image, x1, x2, y1, r, g, b, a);
+        return image_hline_aa(image, x1, x2, y1, r, g, b, a);
     }
 
     /* Check if line is totally outside of the image */
