@@ -4373,6 +4373,45 @@ int test_drawing_operations_4(void) {
 }
 
 /**
+ * Performs a demo drawing sequence on a 512×512 RGBA image, writes the result to "drawing5.bmp", and releases the image buffer.
+ *
+ * The routine creates an image, clears it, draws antialiased lines with coordinates within and outside the drawing area.
+ *
+ * @returns 0 on success.
+ */
+int test_drawing_operations_5(void) {
+#define WIDTH 512
+#define HEIGHT 512
+    int result;
+
+    image_t image1 = image_create(WIDTH, HEIGHT, RGBA);
+
+    image_clear(&image1);
+
+    /* lines that begins or ends outside borders */
+    {
+#define BORDER 50
+        int i;
+        for (i = 0; i < WIDTH+BORDER; i+=10) {
+            image_line_aa(&image1, i, -BORDER, -BORDER, i, 255, 100, 100, 0);
+        }
+        for (i = WIDTH+59; i < WIDTH*2+BORDER*2; i+=10) {
+            image_line_aa(&image1, i, -BORDER, -BORDER, i, 100, 100, 255, 0);
+        }
+    }
+
+    result = image_export_bmp(WIDTH, HEIGHT, image1.pixels, "drawing5.bmp", image1.bpp);
+    free(image1.pixels);
+
+    if (result != 0) {
+        fprintf(stderr, "Image writing error");
+        return result;
+    }
+
+    return 0;
+}
+
+/**
  * @brief Runs the drawing operations demos in sequence.
  *
  * Prints each demo's return value and stops at the first demo that fails.
@@ -4399,6 +4438,11 @@ int test_drawing_operations(void) {
     }
     result = test_drawing_operations_4();
     printf("Drawing operations demo #4 returns %d\n", result);
+    if (result != EXIT_SUCCESS) {
+        return result;
+    }
+    result = test_drawing_operations_5();
+    printf("Drawing operations demo #5 returns %d\n", result);
     if (result != EXIT_SUCCESS) {
         return result;
     }
