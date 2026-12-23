@@ -784,7 +784,8 @@ int image_line(image_t *image, int x1, int y1, int x2, int y2, unsigned char r, 
     ENSURE_PROPER_IMAGE_STRUCTURE
 
     /* Check if line is totally outside of the image */
-    if (line_outside_image_area(image, x1, y1, x2, y2)) {
+    /* If it's partially inside, update coordinates accordingly */
+    if (!clip_line_to_image(image, &x1, &y1, &x2, &y2)) {
         return INVALID_COORDINATES;
     }
 
