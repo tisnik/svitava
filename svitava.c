@@ -684,6 +684,74 @@ static int line_outside_image_area(const image_t *image, int x1, int y1, int x2,
            || (y1 >= (int)image->height && y2 >= (int)image->height); /* line below the image */
 }
 
+/*
+ * Clips a line segment to the image's pixel bounds.
+ *
+ * See https://en.wikipedia.org/wiki/Liang%E2%80%93Barsky_algorithm
+ *
+ * Returns 1 if any part of the segment intersects the image, updating
+ * (x1, y1) and (x2, y2) to the clipped endpoints. Returns 0 if the
+ * segment lies entirely outside the image.
+ */
+static int clip_line_to_image(const image_t *image,
+                              int *x1, int *y1, int *x2, int *y2) {
+    /* Use floating-point endpoints while computing the clipped segment. */
+    long double ax = *x1, ay = *y1;
+    long double bx = *x2, by = *y2;
+    long double dx = bx - ax, dy = by - ay;
+
+    /* t0 and t1 delimit the part of the segment inside the image. */
+    long double t0 = 0.0L, t1 = 1.0L;
+
+    /* Define the four image-boundary constraints: left, right, top, bottom. */
+    long double p[4] = {-dx, dx, -dy, dy};
+    long double q[4] = {
+        ax,
+        (long double)image->width - 1.0L - ax,
+        ay,
+        (long double)image->height - 1.0L - ay
+    };
+
+    /* Narrow the segment to satisfy each boundary constraint. */
+    for (int i = 0; i < 4; ++i) {
+        /* A parallel segment is outside if it fails this boundary. */
+        if (p[i] == 0.0L) {
+            if (q[i] < 0.0L) return 0;
+            continue;
+        }
+
+        /* Find where the segment crosses the current boundary. */
+        long double t = q[i] / p[i];
+
+        /* Update the entering or leaving parameter; reject if disjoint. */
+        if (p[i] < 0.0L) {
+            if (t > t1) return 0;
+            if (t > t0) t0 = t;
+        } else {
+            if (t < t0) return 0;
+            if (t < t1) t1 = t;
+        }
+    }
+
+    /* Convert the clipped endpoints back to integer pixel coordinates. */
+    *x1 = (int)llroundl(ax + t0 * dx);
+    *y1 = (int)llroundl(ay + t0 * dy);
+    *x2 = (int)llroundl(ax + t1 * dx);
+    *y2 = (int)llroundl(ay + t1 * dy);
+
+    /* Keep rounded endpoints within the valid pixel bounds. */
+    if (*x1 < 0) *x1 = 0;
+    if (*x1 >= (int)image->width) *x1 = (int)image->width - 1;
+    if (*y1 < 0) *y1 = 0;
+    if (*y1 >= (int)image->height) *y1 = (int)image->height - 1;
+    if (*x2 < 0) *x2 = 0;
+    if (*x2 >= (int)image->width) *x2 = (int)image->width - 1;
+    if (*y2 < 0) *y2 = 0;
+    if (*y2 >= (int)image->height) *y2 = (int)image->height - 1;
+
+    return 1;
+}
+
 /**
  * Draws a straight line between two pixel coordinates using an integer rasterization algorithm.
  *
