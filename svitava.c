@@ -496,7 +496,7 @@ int image_putpixel_max(image_t *image, int x, int y, unsigned char r, unsigned c
  * @param b Blue component candidate.
  * @param a Alpha component to write.
  */
-static void image_putpixel_max_wide(image_t *image, long long x, long long y,
+static void image_putpixel_max_wide(image_t *image, int64_t x, int64_t y,
                                     unsigned char r, unsigned char g,
                                     unsigned char b, unsigned char a) {
     if (x < INT_MIN || x > INT_MAX || y < INT_MIN || y > INT_MAX) {
@@ -762,10 +762,10 @@ static int clip_line_to_image(const image_t *image,
 int image_line(image_t *image, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
     int sx = x1 < x2 ? 1 : -1;
     int sy = y1 < y2 ? 1 : -1;
-    long long dx;
-    long long dy;
-    long long err;
-    long long e2;
+    int64_t dx;
+    int64_t dy;
+    int64_t err;
+    int64_t e2;
 
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
@@ -776,8 +776,8 @@ int image_line(image_t *image, int x1, int y1, int x2, int y2, unsigned char r, 
         return INVALID_COORDINATES;
     }
 
-    dx = llabs((long long)x2 - x1);
-    dy = llabs((long long)y2 - y1);
+    dx = llabs((int64_t)x2 - x1);
+    dy = llabs((int64_t)y2 - y1);
     err = (dx > dy ? dx : -dy) / 2;
 
     while (1) {
@@ -825,9 +825,9 @@ int image_line(image_t *image, int x1, int y1, int x2, int y2, unsigned char r, 
 int image_hline_aa(image_t *image, int x1, int x2, int y,
                    unsigned char r, unsigned char g, unsigned char b,
                    unsigned char a) {
-    long long fromX = x1 < x2 ? x1 : x2;
-    long long toX = x1 > x2 ? x1 : x2;
-    long long x;
+    int64_t fromX = x1 < x2 ? x1 : x2;
+    int64_t toX = x1 > x2 ? x1 : x2;
+    int64_t x;
 
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
@@ -840,8 +840,8 @@ int image_hline_aa(image_t *image, int x1, int x2, int y,
     if (fromX < 0) {
         fromX = 0;
     }
-    if (toX >= (long long)image->width) {
-        toX = (long long)image->width - 1;
+    if (toX >= (int64_t)image->width) {
+        toX = (int64_t)image->width - 1;
     }
 
     /* the line does not intersect the image. */
@@ -881,9 +881,9 @@ int image_hline_aa(image_t *image, int x1, int x2, int y,
 int image_vline_aa(image_t *image, int x, int y1, int y2,
                    unsigned char r, unsigned char g, unsigned char b,
                    unsigned char a) {
-    long long fromY = y1 < y2 ? y1 : y2;
-    long long toY = y1 > y2 ? y1 : y2;
-    long long y;
+    int64_t fromY = y1 < y2 ? y1 : y2;
+    int64_t toY = y1 > y2 ? y1 : y2;
+    int64_t y;
 
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
@@ -896,8 +896,8 @@ int image_vline_aa(image_t *image, int x, int y1, int y2,
     if (fromY < 0) {
         fromY = 0;
     }
-    if (toY >= (long long)image->height) {
-        toY = (long long)image->height - 1;
+    if (toY >= (int64_t)image->height) {
+        toY = (int64_t)image->height - 1;
     }
 
     /* the line does not intersect the image. */
@@ -939,10 +939,10 @@ int image_vline_aa(image_t *image, int x, int y1, int y2,
  */
 int image_line_aa(image_t *image, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
     double s, p, e = 0.0;
-    long long x, y, i, imin, imax;
+    int64_t x, y, i, imin, imax;
     int xdelta, ydelta, xpdelta, ypdelta, xp, yp;
-    long long dx;
-    long long dy;
+    int64_t dx;
+    int64_t dy;
 
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
@@ -968,8 +968,8 @@ int image_line_aa(image_t *image, int x1, int y1, int x2, int y2, unsigned char 
         return INVALID_COORDINATES;
     }
 
-    dx = (long long)x2 - x1;
-    dy = (long long)y2 - y1;
+    dx = (int64_t)x2 - x1;
+    dy = (int64_t)y2 - y1;
 
     if (x1 > x2) {
         x1 = x1 ^ x2;
