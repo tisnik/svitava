@@ -695,9 +695,11 @@ static int clip_line_to_image(const image_t *image,
         ay,
         (long double)image->height - 1.0L - ay
     };
+    int i;
 
     /* Narrow the segment to satisfy each boundary constraint. */
-    for (int i = 0; i < 4; ++i) {
+    for (i = 0; i < 4; ++i) {
+        long double t;
         /* A parallel segment is outside if it fails this boundary. */
         if (p[i] == 0.0L) {
             if (q[i] < 0.0L) return 0;
@@ -705,7 +707,7 @@ static int clip_line_to_image(const image_t *image,
         }
 
         /* Find where the segment crosses the current boundary. */
-        long double t = q[i] / p[i];
+        t = q[i] / p[i];
 
         /* Update the entering or leaving parameter; reject if disjoint. */
         if (p[i] < 0.0L) {
@@ -760,6 +762,10 @@ static int clip_line_to_image(const image_t *image,
 int image_line(image_t *image, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
     int sx = x1 < x2 ? 1 : -1;
     int sy = y1 < y2 ? 1 : -1;
+    long long dx;
+    long long dy;
+    long long err;
+    long long e2;
 
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
@@ -770,9 +776,9 @@ int image_line(image_t *image, int x1, int y1, int x2, int y2, unsigned char r, 
         return INVALID_COORDINATES;
     }
 
-    long long dx = llabs((long long)x2 - x1);
-    long long dy = llabs((long long)y2 - y1);
-    long long err = (dx > dy ? dx : -dy) / 2, e2;
+    dx = llabs((long long)x2 - x1);
+    dy = llabs((long long)y2 - y1);
+    err = (dx > dy ? dx : -dy) / 2;
 
     while (1) {
         /* draw pixel only if it is within the image */
@@ -935,6 +941,8 @@ int image_line_aa(image_t *image, int x1, int y1, int x2, int y2, unsigned char 
     double s, p, e = 0.0;
     long long x, y, i, imin, imax;
     int xdelta, ydelta, xpdelta, ypdelta, xp, yp;
+    long long dx;
+    long long dy;
 
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
@@ -960,8 +968,8 @@ int image_line_aa(image_t *image, int x1, int y1, int x2, int y2, unsigned char 
         return INVALID_COORDINATES;
     }
 
-    long long dx = (long long)x2 - x1;
-    long long dy = (long long)y2 - y1;
+    dx = (long long)x2 - x1;
+    dy = (long long)y2 - y1;
 
     if (x1 > x2) {
         x1 = x1 ^ x2;
@@ -3390,13 +3398,12 @@ int render_phoenix_j(const image_t *image, const unsigned char *palette,
     unsigned int   x, y;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
     unsigned char *p = image->pixels;
+    double zy0 = ymin;
 
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
     ENSURE_NON_EMPTY_IMAGE
     ENSURE_PROPER_PALETTE
-
-    double zy0 = ymin;
 
     for (y = 0; y < image->height; y++) {
         double zx0 = xmin;
@@ -3798,6 +3805,7 @@ int render_fm_synth_m(const image_t *image, const unsigned char *palette,
 
     double         y1 = ymin;
     unsigned char *p = image->pixels;
+    unsigned int x, y;
 
     UNUSED(zx0);
     UNUSED(zy0);
@@ -3807,8 +3815,6 @@ int render_fm_synth_m(const image_t *image, const unsigned char *palette,
     ENSURE_PROPER_IMAGE_STRUCTURE
     ENSURE_NON_EMPTY_IMAGE
     ENSURE_PROPER_PALETTE
-
-    unsigned int x, y;
 
     for (y = 0; y < image->height; y++) {
         double x1 = xmin;
@@ -4492,10 +4498,11 @@ int test_filter_operations(void) {
 #define HEIGHT 512
     static unsigned char palette[256 * 3];
     int result;
+    image_t image1;
 
     palette_greens(palette);
 
-    image_t image1 = image_create(WIDTH, HEIGHT, RGBA);
+    image1 = image_create(WIDTH, HEIGHT, RGBA);
 
     if (image1.pixels == NULL) {
         puts("Memory allocation error!");
