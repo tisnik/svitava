@@ -687,15 +687,22 @@ static int clip_line_to_image(const image_t *image,
     /* t0 and t1 delimit the part of the segment inside the image. */
     long double t0 = 0.0L, t1 = 1.0L;
 
-    /* Define the four image-boundary constraints: left, right, top, bottom. */
-    long double p[4] = {-dx, dx, -dy, dy};
-    long double q[4] = {
-        ax,
-        (long double)image->width - 1.0L - ax,
-        ay,
-        (long double)image->height - 1.0L - ay
-    };
+    /* four image-boundary constraints: left, right, top, bottom. */
+    long double p[4];
+    long double q[4];
+
     int i;
+
+    /* initialize p and q arrays */
+    p[0] = -dx;
+    p[1] =  dx;
+    p[2] = -dy;
+    p[3] =  dy;
+
+    q[0] = ax;
+    q[1] = (long double)image->width  - 1.0L - ax;
+    q[2] = ay;
+    q[3] = (long double)image->height - 1.0L - ay;
 
     /* Narrow the segment to satisfy each boundary constraint. */
     for (i = 0; i < 4; ++i) {
