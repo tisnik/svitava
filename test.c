@@ -899,19 +899,19 @@ void test_image_hline_partially_visible(void) {
     assert(image.pixels != NULL);
     image_clear(&image);
 
-    /* x1 is negative, but at least one pixel can be drawn */
+    /* x1 is negative, but line is partially visible */
     result = image_hline(&image, -1, 0, 0, 0, 0, 0, 0);
     assert(result == OK);
 
-    /* x2 is negative, but at least one pixel can be drawn */
+    /* x2 is negative, but line is partially visible */
     result = image_hline(&image, 0, -1, 0, 0, 0, 0, 0);
     assert(result == OK);
 
-    /* x1 is too large, but some pixels are visible */
+    /* x1 is too large, but line is partially visible */
     result = image_hline(&image, 100 + 1, 1, 0, 0, 0, 0, 0);
     assert(result == OK);
 
-    /* x2 is too large, but some pixels are visible */
+    /* x2 is too large, but line is partially visible */
     result = image_hline(&image, 0, 100 + 1, 0, 0, 0, 0, 0);
     assert(result == OK);
 
@@ -1204,21 +1204,50 @@ void test_image_vline_negative_coordinates(void) {
     result = image_vline(&image, -1, 0, 0, 0, 0, 0, 0);
     assert(result == INVALID_COORDINATES);
 
-    /* y1 is negative */
-    result = image_vline(&image, 0, -1, 0, 0, 0, 0, 0);
-    assert(result == INVALID_COORDINATES);
-
     /* x and y1 are negative */
     result = image_vline(&image, -1, -1, 0, 0, 0, 0, 0);
-    assert(result == INVALID_COORDINATES);
-
-    /* y2 is negative */
-    result = image_vline(&image, 0, 0, -1, 0, 0, 0, 0);
     assert(result == INVALID_COORDINATES);
 
     /* all coordinates are negative */
     result = image_vline(&image, -1, -1, -1, 0, 0, 0, 0);
     assert(result == INVALID_COORDINATES);
+
+    free(image.pixels);
+    TEST_END
+}
+
+/**
+ * Tests drawing vertical lines that are partially visible within an image.
+ *
+ * Creates and clears a 100x100 grayscale image, then verifies that
+ * `image_vline` returns `OK` when a line extends beyond the image's
+ * horizontal bounds but still intersects the visible area. Covers endpoints
+ * outside the left and right edges.
+ */
+void test_image_vline_partially_visible(void) {
+    TEST_BEGIN
+    image_t image;
+    int     result;
+
+    image = image_create(100, 100, GRAYSCALE);
+    assert(image.pixels != NULL);
+    image_clear(&image);
+
+    /* y1 is negative, but line is partially visible */
+    result = image_vline(&image, 0, -1, 0, 0, 0, 0, 0);
+    assert(result == OK);
+
+    /* y2 is negative, but line is partially visible */
+    result = image_vline(&image, 0, 0, -1, 0, 0, 0, 0);
+    assert(result == OK);
+
+    /* y1 is too large, but line is partially visible */
+    result = image_vline(&image, 0, 100 + 1, 0, 0, 0, 0, 0);
+    assert(result == OK);
+
+    /* y2 is too large, but line is partially visible */
+    result = image_vline(&image, 1, 2, 100 + 1, 0, 0, 0, 0);
+    assert(result == OK);
 
     free(image.pixels);
     TEST_END
@@ -1248,16 +1277,8 @@ void test_image_vline_coordinates_outside_range(void) {
     result = image_vline(&image, 100 + 1, 1, 0, 0, 0, 0, 0);
     assert(result == INVALID_COORDINATES);
 
-    /* y1 is too large */
-    result = image_vline(&image, 0, 100 + 1, 0, 0, 0, 0, 0);
-    assert(result == INVALID_COORDINATES);
-
     /* x and y1 are too large */
     result = image_vline(&image, 100 + 1, 100 + 1, 0, 0, 0, 0, 0);
-    assert(result == INVALID_COORDINATES);
-
-    /* y2 is too large */
-    result = image_vline(&image, 1, 2, 100 + 1, 0, 0, 0, 0);
     assert(result == INVALID_COORDINATES);
 
     free(image.pixels);
@@ -2907,6 +2928,7 @@ int main(void) {
     test_image_vline_null_image();
     test_image_vline_image_without_pixels();
     test_image_vline_negative_coordinates();
+    test_image_vline_partially_visible();
     test_image_vline_coordinates_outside_range();
     test_image_vline_rgb_image_1x1();
     test_image_vline_rgb_image_2x2();
