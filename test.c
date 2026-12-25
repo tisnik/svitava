@@ -915,6 +915,10 @@ void test_image_hline_partially_visible(void) {
     result = image_hline(&image, 0, 100 + 1, 0, 0, 0, 0, 0);
     assert(result == OK);
 
+    /* both x coordinates are outside image area, but line is partially visible */
+    result = image_hline(&image, -1, 100 + 1, 0, 0, 0, 0, 0);
+    assert(result == OK);
+
     free(image.pixels);
     TEST_END
 }
@@ -1247,6 +1251,10 @@ void test_image_vline_partially_visible(void) {
 
     /* y2 is too large, but line is partially visible */
     result = image_vline(&image, 1, 2, 100 + 1, 0, 0, 0, 0);
+    assert(result == OK);
+
+    /* both y coordinates are outside image area, but line is partially visible */
+    result = image_vline(&image, 0, -1, 100 + 1, 0, 0, 0, 0);
     assert(result == OK);
 
     free(image.pixels);
@@ -1623,6 +1631,67 @@ void test_image_line_crossing_coordinates(void) {
 
     /* cross from right to left */
     result = image_line(&image, 1000, 50, -1000, 50, 0, 0, 0, 0);
+    assert(result == OK);
+
+    free(image.pixels);
+    TEST_END
+}
+
+/**
+ * Tests drawing lines that are partially visible within an image.
+ *
+ * Creates and clears a 100x100 grayscale image, then verifies that
+ * `image_line` returns `OK` when a line extends beyond the image's
+ * horizontal bounds but still intersects the visible area. Covers endpoints
+ * outside the left and right edges.
+ */
+void test_image_line_partially_visible(void) {
+    TEST_BEGIN
+    image_t image;
+    int     result;
+
+    image = image_create(100, 100, GRAYSCALE);
+    assert(image.pixels != NULL);
+    image_clear(&image);
+
+    /* y1 is negative, but line is partially visible */
+    result = image_line(&image, 0, -1, 0, 0, 0, 0, 0, 0);
+    assert(result == OK);
+
+    /* y2 is negative, but line is partially visible */
+    result = image_line(&image, 0, 0, 0, -1, 0, 0, 0, 0);
+    assert(result == OK);
+
+    /* y1 is too large, but line is partially visible */
+    result = image_line(&image, 0, 100 + 1, 0, 0, 0, 0, 0, 0);
+    assert(result == OK);
+
+    /* y2 is too large, but line is partially visible */
+    result = image_line(&image, 1, 2, 1, 100 + 1, 0, 0, 0, 0);
+    assert(result == OK);
+
+    /* both y coordinates are outside image area, but line is partially visible */
+    result = image_line(&image, 0, -1, 0, 100 + 1, 0, 0, 0, 0);
+    assert(result == OK);
+
+    /* y1 is negative, but line is partially visible */
+    result = image_line(&image, 0, -1, 0, 0, 0, 0, 0, 0);
+    assert(result == OK);
+
+    /* y2 is negative, but line is partially visible */
+    result = image_line(&image, 0, 0, 0, -1, 0, 0, 0, 0);
+    assert(result == OK);
+
+    /* y1 is too large, but line is partially visible */
+    result = image_line(&image, 0, 100 + 1, 0, 0, 0, 0, 0, 0);
+    assert(result == OK);
+
+    /* y2 is too large, but line is partially visible */
+    result = image_line(&image, 1, 2, 0, 100 + 1, 0, 0, 0, 0);
+    assert(result == OK);
+
+    /* both y coordinates are outside image area, but line is partially visible */
+    result = image_line(&image, 0, -1, 0, 100 + 1, 0, 0, 0, 0);
     assert(result == OK);
 
     free(image.pixels);
@@ -2944,6 +3013,7 @@ int main(void) {
     test_image_line_negative_coordinates();
     test_image_line_coordinates_outside_range();
     test_image_line_crossing_coordinates();
+    test_image_line_partially_visible();
     test_image_line_rgb_image_1x1();
     test_image_line_rgb_image_2x2();
     test_image_line_single_pixel();
