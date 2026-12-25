@@ -883,6 +883,43 @@ void test_image_hline_image_without_pixels(void) {
 }
 
 /**
+ * Tests drawing horizontal lines that are partially visible within an image.
+ *
+ * Creates and clears a 100x100 grayscale image, then verifies that
+ * `image_hline` returns `OK` when a line extends beyond the image's
+ * horizontal bounds but still intersects the visible area. Covers endpoints
+ * outside the left and right edges.
+ */
+void test_image_hline_partially_visible(void) {
+    TEST_BEGIN
+    image_t image;
+    int     result;
+
+    image = image_create(100, 100, GRAYSCALE);
+    assert(image.pixels != NULL);
+    image_clear(&image);
+
+    /* x1 is negative, but at least one pixel can be drawn */
+    result = image_hline(&image, -1, 0, 0, 0, 0, 0, 0);
+    assert(result == OK);
+
+    /* x2 is negative, but at least one pixel can be drawn */
+    result = image_hline(&image, 0, -1, 0, 0, 0, 0, 0);
+    assert(result == OK);
+
+    /* x1 is too large, but some pixels are visible */
+    result = image_hline(&image, 100 + 1, 1, 0, 0, 0, 0, 0);
+    assert(result == OK);
+
+    /* x2 is too large, but some pixels are visible */
+    result = image_hline(&image, 0, 100 + 1, 0, 0, 0, 0, 0);
+    assert(result == OK);
+
+    free(image.pixels);
+    TEST_END
+}
+
+/**
  * Verify image_hline reports INVALID_COORDINATES when any coordinate is negative.
  *
  * Creates a 100x100 grayscale image, clears it, and asserts that image_hline
@@ -896,14 +933,6 @@ void test_image_hline_negative_coordinates(void) {
     image = image_create(100, 100, GRAYSCALE);
     assert(image.pixels != NULL);
     image_clear(&image);
-
-    /* x1 is negative */
-    result = image_hline(&image, -1, 0, 0, 0, 0, 0, 0);
-    assert(result == INVALID_COORDINATES);
-
-    /* x2 is negative */
-    result = image_hline(&image, 0, -1, 0, 0, 0, 0, 0);
-    assert(result == INVALID_COORDINATES);
 
     /* x1 and x2 are negative */
     result = image_hline(&image, -1, -1, 0, 0, 0, 0, 0);
@@ -941,14 +970,6 @@ void test_image_hline_coordinates_outside_range(void) {
 
     image = image_create(100, 100, GRAYSCALE);
     assert(image.pixels != NULL);
-
-    /* x1 is too large */
-    result = image_hline(&image, 100 + 1, 1, 0, 0, 0, 0, 0);
-    assert(result == INVALID_COORDINATES);
-
-    /* x2 is too large */
-    result = image_hline(&image, 0, 100 + 1, 0, 0, 0, 0, 0);
-    assert(result == INVALID_COORDINATES);
 
     /* x1 and x2 are too large */
     result = image_hline(&image, 100 + 1, 100 + 1, 0, 0, 0, 0, 0);
@@ -2872,6 +2893,7 @@ int main(void) {
     test_image_hline_null_image();
     test_image_hline_image_without_pixels();
     test_image_hline_negative_coordinates();
+    test_image_hline_partially_visible();
     test_image_hline_coordinates_outside_range();
     test_image_hline_rgb_image_1x1();
     test_image_hline_rgb_image_2x2();
