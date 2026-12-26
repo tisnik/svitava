@@ -4672,6 +4672,74 @@ int test_filter_operations(void) {
     return 0;
 }
 
+/**
+ * Tests BMP image generation, export, import, and re-export.
+ *
+ * Creates a Mandelbrot image, writes it to a BMP file, reads that file back,
+ * and writes the imported image to a second BMP file.
+ *
+ * @return EXIT_SUCCESS on success, or EXIT_FAILURE if allocation, rendering,
+ *         import, or export fails.
+ */
+int test_image_loading(void) {
+#define WIDTH 512
+#define HEIGHT 512
+
+    const char *image_1_file_name = "mandelbrot1.bmp";
+    const char *image_2_file_name = "mandelbrot2.bmp";
+
+    /* build the palette and allocate the image buffer */
+    static unsigned char palette[256 * 3];
+    int result;
+    image_t image1;
+
+    palette_greens(palette);
+
+    image1 = image_create(WIDTH, HEIGHT, RGBA);
+
+    if (image1.pixels == NULL) {
+        puts("Memory allocation error!");
+        return EXIT_FAILURE;
+    }
+
+    /* render the fractal into the image buffer */
+    result = render_mandelbrot(&image1, palette, 0.0, 0.0, 1000);
+
+    if (result != OK) {
+        fprintf(stderr, "Renderer failed with error %d\n", result);
+        free(image1.pixels);
+        return EXIT_FAILURE;
+    }
+
+    /* save the rendered image, then release its pixel buffer */
+    result = image_export_bmp(image1.width, image1.height, image1.pixels, image_1_file_name, image1.bpp);
+    if (result != OK) {
+        fprintf(stderr, "Failed to write %s with error %d\n", image_1_file_name, result);
+        free(image1.pixels);
+        return EXIT_FAILURE;
+    }
+    free(image1.pixels);
+
+    /* read the first BMP back into memory */
+    image_t image2 = image_import_bmp(image_1_file_name);
+
+    if (image2.pixels == NULL) {
+        fprintf(stderr, "Failed to read %s\n", image_1_file_name);
+        return EXIT_FAILURE;
+    }
+
+    /* write the imported image to a second BMP and release its buffer */
+    result = image_export_bmp(image2.width, image2.height, image2.pixels, image_2_file_name, image2.bpp);
+    free(image2.pixels);
+
+    if (result != 0) {
+        fprintf(stderr, "Failed to write %s with error %d\n", image_2_file_name, result);
+        return EXIT_FAILURE;
+    }
+
+    return 0;
+}
+
 /* command line options */
 typedef struct {
     int render_all_fractals;
@@ -4814,6 +4882,15 @@ int main(int argc, char **argv) {
         operations_performed++;
     }
 
+    if (options.image_loading) {
+        puts("Starting image loading demo");
+        result = test_image_loading();
+        if (result != EXIT_SUCCESS) {
+            return result;
+        }
+        operations_performed++;
+    }
+
     if (operations_performed==0) {
         puts("No operation selected");
         display_usage(argv[0]);
@@ -4822,26 +4899,5 @@ int main(int argc, char **argv) {
     }
 
     return EXIT_SUCCESS;
-
-    /*
-    const char *input = "mandelbrot.bmp";
-    const char *output = "mandelbrot2.bmp";
-    image_t image = image_import_bmp(input);
-
-    if (image.pixels == NULL) {
-        fprintf(stderr, "Failed to read %s\n", input);
-        return EXIT_FAILURE;
-    }
-    result = image_export_bmp(image.width, image.height, image.pixels, output, image.bpp);
-    free(image.pixels);
-    if (result != 0) {
-        fprintf(stderr, "Failed to write %s\n", output);
-        return EXIT_FAILURE;
-    }
-    */
-    /*
-
-    return result;
-    */
 }
 #endif
