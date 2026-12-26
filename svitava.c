@@ -4524,6 +4524,28 @@ int test_filter_operations(void) {
         return EXIT_FAILURE;
     }
 
+    /* axis */
+    image_hline(&image1, 0, WIDTH-1, HEIGHT/2, 255, 0, 0, 0);
+    image_vline(&image1, 2*WIDTH/3, 0, HEIGHT-1, 255, 0, 0, 0);
+
+    /* interesting points */
+#define SIZE 5
+#define DRAW_CROSS(x, y) { \
+        image_hline(&image1, x-SIZE, x+SIZE, y, 255, 255, 255, 0); \
+        image_vline(&image1, x, y-SIZE, y+SIZE, 255, 255, 255, 0); \
+}
+    /* [-1, 0] */
+    DRAW_CROSS(WIDTH/3, HEIGHT/2)
+
+    /* [0, -1] */
+    DRAW_CROSS(2*WIDTH/3, HEIGHT/6)
+
+    /* [0, 1] */
+    DRAW_CROSS(2*WIDTH/3, 5*HEIGHT/6)
+
+    /* [0, 0] */
+    DRAW_CROSS(2*WIDTH/3, HEIGHT/2)
+
     result = image_export_bmp(image1.width, image1.height, image1.pixels, "original.bmp", image1.bpp);
 
     {
