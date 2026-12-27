@@ -4756,11 +4756,11 @@ static void display_usage(const char *program)
 {
     fprintf(stderr,
         "Usage: %s [options] "
-        "--drawing-operations-demo  run a demo utilizing all drawing operations\n"
-        "--image-filtering-demo     run a demo with all filters\n"
-        "--image-blending-demo      run a demo using all image blending modes\n"
-        "--image-loading-demo       run a demo that exports and then imports an image\n"
-        "--help                     show this help\n",
+        "-d  or  --drawing-operations-demo  run a demo utilizing all drawing operations\n"
+        "-f  or  --image-filtering-demo     run a demo showing application of all available filters\n"
+        "-b  or  --image-blending-demo      run a demo using all available image blending modes\n"
+        "-l  or  --image-loading-demo       run a demo that exports and then imports an image\n"
+        "-h  or  --help                     show this help\n",
         program);
 }
 
