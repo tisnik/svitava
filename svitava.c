@@ -115,15 +115,15 @@ palette_greens
 
 */
 
+#include <getopt.h>
+#include <limits.h>
 #include <math.h>
 #include <pthread.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdint.h>
 #include <string.h>
-#include <getopt.h>
-#include <limits.h>
 
 #ifdef SUPPORT_PNG
 #include <png.h>
@@ -199,17 +199,17 @@ typedef struct {
 } renderer_parameters_t;
 
 /* Helper macros */
-#define ENSURE_PROPER_IMAGE_STRUCTURE   \
-    do {                                \
-        if (image == NULL) {            \
-            return NULL_IMAGE_POINTER;  \
-        }                               \
-        if (image->pixels == NULL) {    \
-            return NULL_PIXELS_POINTER; \
-        }                               \
+#define ENSURE_PROPER_IMAGE_STRUCTURE                                             \
+    do {                                                                          \
+        if (image == NULL) {                                                      \
+            return NULL_IMAGE_POINTER;                                            \
+        }                                                                         \
+        if (image->pixels == NULL) {                                              \
+            return NULL_PIXELS_POINTER;                                           \
+        }                                                                         \
         if (image->bpp != GRAYSCALE && image->bpp != RGB && image->bpp != RGBA) { \
-            return INVALID_IMAGE_TYPE;  \
-        }                               \
+            return INVALID_IMAGE_TYPE;                                            \
+        }                                                                         \
     } while (0);
 
 #define ENSURE_PROPER_PALETTE            \
@@ -695,12 +695,12 @@ static int clip_line_to_image(const image_t *image,
 
     /* initialize p and q arrays */
     p[0] = -dx;
-    p[1] =  dx;
+    p[1] = dx;
     p[2] = -dy;
-    p[3] =  dy;
+    p[3] = dy;
 
     q[0] = ax;
-    q[1] = (long double)image->width  - 1.0L - ax;
+    q[1] = (long double)image->width - 1.0L - ax;
     q[2] = ay;
     q[3] = (long double)image->height - 1.0L - ay;
 
@@ -709,7 +709,9 @@ static int clip_line_to_image(const image_t *image,
         long double t;
         /* A parallel segment is outside if it fails this boundary. */
         if (p[i] == 0.0L) {
-            if (q[i] < 0.0L) return 0;
+            if (q[i] < 0.0L) {
+                return 0;
+            }
             continue;
         }
 
@@ -718,11 +720,19 @@ static int clip_line_to_image(const image_t *image,
 
         /* Update the entering or leaving parameter; reject if disjoint. */
         if (p[i] < 0.0L) {
-            if (t > t1) return 0;
-            if (t > t0) t0 = t;
+            if (t > t1) {
+                return 0;
+            }
+            if (t > t0) {
+                t0 = t;
+            }
         } else {
-            if (t < t0) return 0;
-            if (t < t1) t1 = t;
+            if (t < t0) {
+                return 0;
+            }
+            if (t < t1) {
+                t1 = t;
+            }
         }
     }
 
@@ -733,14 +743,30 @@ static int clip_line_to_image(const image_t *image,
     *y2 = (int)llroundl(ay + t1 * dy);
 
     /* Keep rounded endpoints within the valid pixel bounds. */
-    if (*x1 < 0) *x1 = 0;
-    if (*x1 >= (int)image->width) *x1 = (int)image->width - 1;
-    if (*y1 < 0) *y1 = 0;
-    if (*y1 >= (int)image->height) *y1 = (int)image->height - 1;
-    if (*x2 < 0) *x2 = 0;
-    if (*x2 >= (int)image->width) *x2 = (int)image->width - 1;
-    if (*y2 < 0) *y2 = 0;
-    if (*y2 >= (int)image->height) *y2 = (int)image->height - 1;
+    if (*x1 < 0) {
+        *x1 = 0;
+    }
+    if (*x1 >= (int)image->width) {
+        *x1 = (int)image->width - 1;
+    }
+    if (*y1 < 0) {
+        *y1 = 0;
+    }
+    if (*y1 >= (int)image->height) {
+        *y1 = (int)image->height - 1;
+    }
+    if (*x2 < 0) {
+        *x2 = 0;
+    }
+    if (*x2 >= (int)image->width) {
+        *x2 = (int)image->width - 1;
+    }
+    if (*y2 < 0) {
+        *y2 = 0;
+    }
+    if (*y2 >= (int)image->height) {
+        *y2 = (int)image->height - 1;
+    }
 
     return 1;
 }
@@ -767,8 +793,8 @@ static int clip_line_to_image(const image_t *image,
  *          OK otherwise
  */
 int image_line(image_t *image, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
-    int sx = x1 < x2 ? 1 : -1;
-    int sy = y1 < y2 ? 1 : -1;
+    int     sx = x1 < x2 ? 1 : -1;
+    int     sy = y1 < y2 ? 1 : -1;
     int64_t dx;
     int64_t dy;
     int64_t err;
@@ -945,9 +971,9 @@ int image_vline_aa(image_t *image, int x, int y1, int y2,
  *          OK otherwise
  */
 int image_line_aa(image_t *image, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
-    double s, p, e = 0.0;
+    double  s, p, e = 0.0;
     int64_t x, y, i, imin, imax;
-    int xdelta, ydelta, xpdelta, ypdelta, xp, yp;
+    int     xdelta, ydelta, xpdelta, ypdelta, xp, yp;
     int64_t dx;
     int64_t dy;
 
@@ -1090,14 +1116,14 @@ void apply_kernel(image_t *image, int size, int kernel[size][size], int divisor)
     for (y = limit; y < (int)tmp.height - limit; y++) {
         for (x = limit; x < (int)tmp.width - limit; x++) {
             int64_t r = 0, g = 0, b = 0;
-            int dx, dy;
-            int overflow = 0;
+            int     dx, dy;
+            int     overflow = 0;
 
             for (dy = -limit; dy <= limit && !overflow; dy++) {
                 for (dx = -limit; dx <= limit; dx++) {
                     unsigned char rr, gg, bb, aa;
-                    int64_t coeff;
-                    int64_t pr, pg, pb;
+                    int64_t       coeff;
+                    int64_t       pr, pg, pb;
 
                     image_getpixel(image, x + dx, y + dy, &rr, &gg, &bb, &aa);
 
@@ -1657,6 +1683,7 @@ static void write4bytes(unsigned char *array, int offset, unsigned int value) {
  */
 int image_export_bmp(unsigned int width, unsigned int height, unsigned char *pixels,
                      const char *file_name, int bpp) {
+    /* clang-format off */
     unsigned char bmp_header[] = {
         /* BMP header structure: */
         0x42, 0x4d,             /* magic number */
@@ -1676,6 +1703,7 @@ int image_export_bmp(unsigned int width, unsigned int height, unsigned char *pix
         0x00, 0x00, 0x00, 0x00, /* color palette */
         0x00, 0x00, 0x00, 0x00, /* important colors */
     };
+    /* clang-format on */
     FILE        *fout;
     unsigned int x, y;
     unsigned int row_bytes, row_padding, pixel_bytes;
@@ -1934,10 +1962,12 @@ FINALISE:
  * @return The four-byte value, interpreted as little-endian.
  */
 unsigned int read4bytes(const unsigned char *array, int offset) {
+    /* clang-format off */
     return (unsigned int)array[offset]
          | ((unsigned int)array[offset+1] << 8)
          | ((unsigned int)array[offset+2] << 16)
          | ((unsigned int)array[offset+3] << 24);
+    /* clang-format on */
 }
 
 /**
@@ -2021,7 +2051,7 @@ image_t image_import_bmp_from_stream(FILE *fin) {
 
                 /* skip the alpha/reserved byte for four-byte pixels. */
                 if (bpp == RGBA) {
-                    *(p+3) = 0xff; /* alpha */
+                    *(p + 3) = 0xff; /* alpha */
                     fseek(fin, 1, SEEK_CUR);
                 }
                 /* move to next pixel on scan line */
@@ -2046,7 +2076,7 @@ image_t image_import_bmp_from_stream(FILE *fin) {
 
                 /* skip the alpha/reserved byte for four-byte pixels. */
                 if (bpp == RGBA) {
-                    *(p+3) = 0xff; /* alpha */
+                    *(p + 3) = 0xff; /* alpha */
                     fseek(fin, 1, SEEK_CUR);
                 }
 
@@ -3405,7 +3435,7 @@ int render_phoenix_j(const image_t *image, const unsigned char *palette,
     unsigned int   x, y;
     double         xmin = -2.0, ymin = -2.0, xmax = 2.0, ymax = 2.0;
     unsigned char *p = image->pixels;
-    double zy0 = ymin;
+    double         zy0 = ymin;
 
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
@@ -3812,7 +3842,7 @@ int render_fm_synth_m(const image_t *image, const unsigned char *palette,
 
     double         y1 = ymin;
     unsigned char *p = image->pixels;
-    unsigned int x, y;
+    unsigned int   x, y;
 
     UNUSED(zx0);
     UNUSED(zy0);
@@ -4095,6 +4125,7 @@ int render_all_fractals(void) {
     pthread_t           *threads;
     int                  i;
 
+    /* clang-format off */
     /* NOTE: parameters array must remain valid until all threads complete.
        Do not return from this function until pthread_join completes for all threads. */
     static renderer_parameters_t parameters[] = {
@@ -4130,6 +4161,7 @@ int render_all_fractals(void) {
         {"Circle pattern M",   "circle_pattern_m.bmp",  render_circle_pattern_m,  palette, WIDTH, HEIGHT, 0.0, 0.0, 1000},
         {"Circle pattern J",   "circle_pattern_j.bmp",  render_circle_pattern_j,  palette, WIDTH, HEIGHT, 0.5, 0.5, 1000},
     };
+    /* clang-format on */
 
     palette_greens(palette);
 
@@ -4171,7 +4203,7 @@ int render_blended_images(void) {
 #define WIDTH 512
 #define HEIGHT 512
     static unsigned char palette[256 * 3];
-    int result;
+    int                  result;
 
     image_t image1 = image_create(WIDTH, HEIGHT, RGBA);
     image_t image2 = image_create(WIDTH, HEIGHT, RGBA);
@@ -4312,8 +4344,8 @@ int test_drawing_operations_2(void) {
     {
         int x, y;
         x = -50;
-        for (y = 0; y < 150; y+=10) {
-            image_hline(&image1, x, x+WIDTH-50, y, 255, 100, 100, 0);
+        for (y = 0; y < 150; y += 10) {
+            image_hline(&image1, x, x + WIDTH - 50, y, 255, 100, 100, 0);
             x += 10;
         }
     }
@@ -4321,8 +4353,8 @@ int test_drawing_operations_2(void) {
     /* horizontal lines that might begin or end outside left and right borders */
     {
         int xd = 0, y;
-        for (y = 210; y < 510; y+=10) {
-            image_hline(&image1, WIDTH/2-xd, WIDTH/2+xd, y, 100, 100, 255, 0);
+        for (y = 210; y < 510; y += 10) {
+            image_hline(&image1, WIDTH / 2 - xd, WIDTH / 2 + xd, y, 100, 100, 255, 0);
             xd += 10;
         }
     }
@@ -4358,8 +4390,8 @@ int test_drawing_operations_3(void) {
     {
         int x, y;
         y = -50;
-        for (x = 0; x < 150; x+=10) {
-            image_vline(&image1, x, y, y+HEIGHT-50, 255, 100, 100, 0);
+        for (x = 0; x < 150; x += 10) {
+            image_vline(&image1, x, y, y + HEIGHT - 50, 255, 100, 100, 0);
             y += 10;
         }
     }
@@ -4367,8 +4399,8 @@ int test_drawing_operations_3(void) {
     /* horizontal lines that might begin or end outside left and right borders */
     {
         int x, yd = 0;
-        for (x = 210; x < 510; x+=10) {
-            image_vline(&image1, x, HEIGHT/2-yd, HEIGHT/2+yd, 100, 100, 255, 0);
+        for (x = 210; x < 510; x += 10) {
+            image_vline(&image1, x, HEIGHT / 2 - yd, HEIGHT / 2 + yd, 100, 100, 255, 0);
             yd += 10;
         }
     }
@@ -4404,10 +4436,10 @@ int test_drawing_operations_4(void) {
     {
 #define BORDER 50
         int i;
-        for (i = 0; i < WIDTH+BORDER; i+=10) {
+        for (i = 0; i < WIDTH + BORDER; i += 10) {
             image_line(&image1, i, -BORDER, -BORDER, i, 255, 100, 100, 0);
         }
-        for (i = WIDTH+59; i < WIDTH*2+BORDER*2; i+=10) {
+        for (i = WIDTH + 59; i < WIDTH * 2 + BORDER * 2; i += 10) {
             image_line(&image1, i, -BORDER, -BORDER, i, 100, 100, 255, 0);
         }
     }
@@ -4443,10 +4475,10 @@ int test_drawing_operations_5(void) {
     {
 #define BORDER 50
         int i;
-        for (i = 0; i < WIDTH+BORDER; i+=10) {
+        for (i = 0; i < WIDTH + BORDER; i += 10) {
             image_line_aa(&image1, i, -BORDER, -BORDER, i, 255, 100, 100, 0);
         }
-        for (i = WIDTH+59; i < WIDTH*2+BORDER*2; i+=10) {
+        for (i = WIDTH + 59; i < WIDTH * 2 + BORDER * 2; i += 10) {
             image_line_aa(&image1, i, -BORDER, -BORDER, i, 100, 100, 255, 0);
         }
     }
@@ -4504,8 +4536,8 @@ int test_filter_operations(void) {
 #define WIDTH 512
 #define HEIGHT 512
     static unsigned char palette[256 * 3];
-    int result;
-    image_t image1;
+    int                  result;
+    image_t              image1;
 
     palette_greens(palette);
 
@@ -4525,26 +4557,27 @@ int test_filter_operations(void) {
     }
 
     /* axis */
-    image_hline(&image1, 0, WIDTH-1, HEIGHT/2, 255, 0, 0, 0);
-    image_vline(&image1, 2*WIDTH/3, 0, HEIGHT-1, 255, 0, 0, 0);
+    image_hline(&image1, 0, WIDTH - 1, HEIGHT / 2, 255, 0, 0, 0);
+    image_vline(&image1, 2 * WIDTH / 3, 0, HEIGHT - 1, 255, 0, 0, 0);
 
     /* interesting points */
 #define SIZE 5
-#define DRAW_CROSS(x, y) { \
-        image_hline(&image1, x-SIZE, x+SIZE, y, 255, 255, 255, 0); \
-        image_vline(&image1, x, y-SIZE, y+SIZE, 255, 255, 255, 0); \
-}
+#define DRAW_CROSS(x, y)                                               \
+    {                                                                  \
+        image_hline(&image1, x - SIZE, x + SIZE, y, 255, 255, 255, 0); \
+        image_vline(&image1, x, y - SIZE, y + SIZE, 255, 255, 255, 0); \
+    }
     /* [-1, 0] */
-    DRAW_CROSS(WIDTH/3, HEIGHT/2)
+    DRAW_CROSS(WIDTH / 3, HEIGHT / 2)
 
     /* [0, -1] */
-    DRAW_CROSS(2*WIDTH/3, HEIGHT/6)
+    DRAW_CROSS(2 * WIDTH / 3, HEIGHT / 6)
 
     /* [0, 1] */
-    DRAW_CROSS(2*WIDTH/3, 5*HEIGHT/6)
+    DRAW_CROSS(2 * WIDTH / 3, 5 * HEIGHT / 6)
 
     /* [0, 0] */
-    DRAW_CROSS(2*WIDTH/3, HEIGHT/2)
+    DRAW_CROSS(2 * WIDTH / 3, HEIGHT / 2)
 
     result = image_export_bmp(image1.width, image1.height, image1.pixels, "original.bmp", image1.bpp);
 
@@ -4690,8 +4723,8 @@ int test_image_loading(void) {
 
     /* build the palette and allocate the image buffer */
     static unsigned char palette[256 * 3];
-    int result;
-    image_t image1;
+    int                  result;
+    image_t              image1;
 
     palette_greens(palette);
 
@@ -4752,16 +4785,15 @@ typedef struct {
 } Options;
 
 /* Print the command-line syntax and the expected address format. */
-static void display_usage(const char *program)
-{
+static void display_usage(const char *program) {
     fprintf(stderr,
-        "Usage: %s [options] "
-        "-d  or  --drawing-operations-demo  run a demo utilizing all drawing operations\n"
-        "-f  or  --image-filtering-demo     run a demo showing application of all available filters\n"
-        "-b  or  --image-blending-demo      run a demo using all available image blending modes\n"
-        "-l  or  --image-loading-demo       run a demo that exports and then imports an image\n"
-        "-h  or  --help                     show this help\n",
-        program);
+            "Usage: %s [options] "
+            "-d  or  --drawing-operations-demo  run a demo utilizing all drawing operations\n"
+            "-f  or  --image-filtering-demo     run a demo showing application of all available filters\n"
+            "-b  or  --image-blending-demo      run a demo using all available image blending modes\n"
+            "-l  or  --image-loading-demo       run a demo that exports and then imports an image\n"
+            "-h  or  --help                     show this help\n",
+            program);
 }
 
 /* Parse command-line arguments and fill the supplied Options structure.
@@ -4782,37 +4814,37 @@ int parse_cli_options(int argc, char *argv[], Options *options) {
     while ((option = getopt_long(argc, argv, "adbflvh", long_options, NULL)) != -1) {
 
         switch (option) {
-            case 'h':
-                options->display_help = 1;
-                break;
+        case 'h':
+            options->display_help = 1;
+            break;
 
-            case 'a':
-                options->render_all_fractals = 1;
-                break;
+        case 'a':
+            options->render_all_fractals = 1;
+            break;
 
-            case 'f':
-                options->image_filtering = 1;
-                break;
+        case 'f':
+            options->image_filtering = 1;
+            break;
 
-            case 'd':
-                options->drawing_operations = 1;
-                break;
+        case 'd':
+            options->drawing_operations = 1;
+            break;
 
-            case 'b':
-                options->image_blending = 1;
-                break;
+        case 'b':
+            options->image_blending = 1;
+            break;
 
-            case 'l':
-                options->image_loading = 1;
-                break;
+        case 'l':
+            options->image_loading = 1;
+            break;
 
-            case 'v':
-                options->verbose = 1;
-                break;
+        case 'v':
+            options->verbose = 1;
+            break;
 
-            default:
-                puts("Unknown command line option");
-                return EXIT_FAILURE;
+        default:
+            puts("Unknown command line option");
+            return EXIT_FAILURE;
         }
     }
     return EXIT_SUCCESS;
@@ -4891,7 +4923,7 @@ int main(int argc, char **argv) {
         operations_performed++;
     }
 
-    if (operations_performed==0) {
+    if (operations_performed == 0) {
         puts("No operation selected");
         display_usage(argv[0]);
     } else {
