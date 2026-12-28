@@ -41,7 +41,7 @@ filter_vertical_sobel_operator_3x3
 
 Image compositors:
 --------------------
-composite_checkberboard_interlace
+composite_checkerboard_interlace
 composite_horizontal_interlace
 composite_vertical_interlace
 composite_blend
@@ -149,8 +149,6 @@ palette_greens
 #define MIN_FP_VALUE 1.0e-100
 
 #define UNUSED(x) (void)(x)
-
-
 
 /* ABI type definitions */
 
@@ -1494,7 +1492,7 @@ void composite_vertical_interlace(const image_t *src1, const image_t *src2, imag
  * @param dest Destination image where the composed pixels are written. Must have the same dimensions
  *             as `src1` and `src2`.
  */
-void composite_checkberboard_interlace(const image_t *src1, const image_t *src2, image_t *dest) {
+void composite_checkerboard_interlace(const image_t *src1, const image_t *src2, image_t *dest) {
     unsigned int i, j;
 
     if (!validate_composition_inputs(src1, src2, dest)) {
@@ -4205,63 +4203,149 @@ int render_blended_images(void) {
     static unsigned char palette[256 * 3];
     int                  result;
 
-    image_t image1 = image_create(WIDTH, HEIGHT, RGBA);
-    image_t image2 = image_create(WIDTH, HEIGHT, RGBA);
-    image_t image3 = image_create(WIDTH, HEIGHT, RGBA);
-    image_t image4 = image_create(WIDTH, HEIGHT, RGBA);
-    image_t image5 = image_create(WIDTH, HEIGHT, RGBA);
-    image_t image6 = image_create(WIDTH, HEIGHT, RGBA);
+    /* prepare source images */
+    image_t source_image_1 = image_create(WIDTH, HEIGHT, RGBA);
+    image_t source_image_2 = image_create(WIDTH, HEIGHT, RGBA);
+    image_t source_image_3 = image_create(WIDTH, HEIGHT, RGBA);
 
     palette_greens(palette);
 
-    render_test_rgb_image(&image1, palette, 0.0, 0.0, 0);
-    render_test_palette_image(&image2, palette, 0.0, 0.0, 255);
+    /* fill-in source images */
+    image_clear(&source_image_1);
+    render_test_rgb_image(&source_image_2, palette, 0.0, 0.0, 0);
+    render_test_palette_image(&source_image_3, palette, 0.0, 0.0, 255);
 
-    composite_horizontal_interlace(&image1, &image2, &image3);
-    composite_vertical_interlace(&image1, &image2, &image4);
-    composite_checkberboard_interlace(&image1, &image2, &image5);
-    composite_blend(&image1, &image2, &image6);
-
-    result = image_export_bmp(WIDTH, HEIGHT, image1.pixels, "image1.bmp", 4);
-    free(image1.pixels);
+    /* store all source images for investigating results */
+    result = image_export_bmp(WIDTH, HEIGHT, source_image_1.pixels, "source_1.bmp", 4);
     if (result != 0) {
         fprintf(stderr, "Image writing error");
         return result;
     }
 
-    result = image_export_bmp(WIDTH, HEIGHT, image2.pixels, "image2.bmp", 4);
-    free(image2.pixels);
+    result = image_export_bmp(WIDTH, HEIGHT, source_image_2.pixels, "source_2.bmp", 4);
     if (result != 0) {
         fprintf(stderr, "Image writing error");
         return result;
     }
 
-    result = image_export_bmp(WIDTH, HEIGHT, image3.pixels, "image3.bmp", 4);
-    free(image3.pixels);
+    result = image_export_bmp(WIDTH, HEIGHT, source_image_3.pixels, "source_3.bmp", 4);
     if (result != 0) {
         fprintf(stderr, "Image writing error");
         return result;
     }
 
-    result = image_export_bmp(WIDTH, HEIGHT, image4.pixels, "image4.bmp", 4);
-    free(image4.pixels);
-    if (result != 0) {
-        fprintf(stderr, "Image writing error");
-        return result;
+    /* composition operations */
+
+    {
+        image_t destination = image_create(WIDTH, HEIGHT, RGBA);
+        composite_horizontal_interlace(&source_image_1, &source_image_2, &destination);
+        result = image_export_bmp(WIDTH, HEIGHT, destination.pixels, "horizontal_interlace_1_2.bmp", 4);
+        free(destination.pixels);
+        if (result != 0) {
+            fprintf(stderr, "Image writing error");
+            free(source_image_1.pixels);
+            free(source_image_2.pixels);
+            free(source_image_3.pixels);
+            return result;
+        }
     }
 
-    result = image_export_bmp(WIDTH, HEIGHT, image5.pixels, "image5.bmp", 4);
-    free(image5.pixels);
-    if (result != 0) {
-        fprintf(stderr, "Image writing error");
-        return result;
+    {
+        image_t destination = image_create(WIDTH, HEIGHT, RGBA);
+        composite_vertical_interlace(&source_image_1, &source_image_2, &destination);
+        result = image_export_bmp(WIDTH, HEIGHT, destination.pixels, "vertical_interlace_1_2.bmp", 4);
+        free(destination.pixels);
+        if (result != 0) {
+            fprintf(stderr, "Image writing error");
+            free(source_image_1.pixels);
+            free(source_image_2.pixels);
+            free(source_image_3.pixels);
+            return result;
+        }
     }
 
-    result = image_export_bmp(WIDTH, HEIGHT, image6.pixels, "image6.bmp", 4);
-    free(image6.pixels);
-    if (result != 0) {
-        fprintf(stderr, "Image writing error");
-        return result;
+    {
+        image_t destination = image_create(WIDTH, HEIGHT, RGBA);
+        composite_checkerboard_interlace(&source_image_1, &source_image_2, &destination);
+        result = image_export_bmp(WIDTH, HEIGHT, destination.pixels, "checkerboard_interlace_1_2.bmp", 4);
+        free(destination.pixels);
+        if (result != 0) {
+            fprintf(stderr, "Image writing error");
+            free(source_image_1.pixels);
+            free(source_image_2.pixels);
+            free(source_image_3.pixels);
+            return result;
+        }
+    }
+
+    {
+        image_t destination = image_create(WIDTH, HEIGHT, RGBA);
+        composite_blend(&source_image_1, &source_image_2, &destination);
+        result = image_export_bmp(WIDTH, HEIGHT, destination.pixels, "blend_1_2.bmp", 4);
+        free(destination.pixels);
+        if (result != 0) {
+            fprintf(stderr, "Image writing error");
+            free(source_image_1.pixels);
+            free(source_image_2.pixels);
+            free(source_image_3.pixels);
+            return result;
+        }
+    }
+
+    {
+        image_t destination = image_create(WIDTH, HEIGHT, RGBA);
+        composite_horizontal_interlace(&source_image_2, &source_image_3, &destination);
+        result = image_export_bmp(WIDTH, HEIGHT, destination.pixels, "horizontal_interlace_2_3.bmp", 4);
+        free(destination.pixels);
+        if (result != 0) {
+            fprintf(stderr, "Image writing error");
+            free(source_image_1.pixels);
+            free(source_image_2.pixels);
+            free(source_image_3.pixels);
+            return result;
+        }
+    }
+
+    {
+        image_t destination = image_create(WIDTH, HEIGHT, RGBA);
+        composite_vertical_interlace(&source_image_2, &source_image_3, &destination);
+        result = image_export_bmp(WIDTH, HEIGHT, destination.pixels, "vertical_interlace_2_3.bmp", 4);
+        free(destination.pixels);
+        if (result != 0) {
+            fprintf(stderr, "Image writing error");
+            free(source_image_1.pixels);
+            free(source_image_2.pixels);
+            free(source_image_3.pixels);
+            return result;
+        }
+    }
+
+    {
+        image_t destination = image_create(WIDTH, HEIGHT, RGBA);
+        composite_checkerboard_interlace(&source_image_2, &source_image_3, &destination);
+        result = image_export_bmp(WIDTH, HEIGHT, destination.pixels, "checkerboard_interlace_2_3.bmp", 4);
+        free(destination.pixels);
+        if (result != 0) {
+            fprintf(stderr, "Image writing error");
+            free(source_image_1.pixels);
+            free(source_image_2.pixels);
+            free(source_image_3.pixels);
+            return result;
+        }
+    }
+
+    {
+        image_t destination = image_create(WIDTH, HEIGHT, RGBA);
+        composite_blend(&source_image_2, &source_image_3, &destination);
+        result = image_export_bmp(WIDTH, HEIGHT, destination.pixels, "blend_2_3.bmp", 4);
+        free(destination.pixels);
+        if (result != 0) {
+            fprintf(stderr, "Image writing error");
+            free(source_image_1.pixels);
+            free(source_image_2.pixels);
+            free(source_image_3.pixels);
+            return result;
+        }
     }
 
     printf("Blending demo finished");
