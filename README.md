@@ -76,31 +76,23 @@ into the main executable yet.
 
 ### Rasterizer
 
-#### Supported operations
-
-
+####  Supported operations by rasterizer
 
 ### Z-bitmap blender
 
-#### Supported operations
-
-
+####  Supported operations by blender
 
 ### Colorizer
 
-#### Supported operations
-
-
+####  Supported operations by colorizer
 
 ### Pixel blender
 
-#### Supported operations
-
-
+####  Supported operations by pixel blender
 
 ### Exporter
 
-#### Supported operations
+####  Supported operations by exporter
 
 * Export to ASCII variant of PGM format
 * Export to binary variant of PGM format
@@ -111,13 +103,11 @@ into the main executable yet.
 * Export to PNG format (if linked against libpng library, optional)
 * Export to JPEG format (if linked against libjpeg library, optional)
 
-
 ## Command line options
 
-### Basic options
+###  Basic options
 
 ### Options that affect rasterization pipeline
-
 
 ## Fractal formula file format
 
@@ -125,12 +115,11 @@ into the main executable yet.
 
 ## Format of Z-bitmap based files
 
-
-## Compiling Svitava
+##  Compiling Svitava
 
 ### Requirements
 
-### Optional requirements
+###  Optional requirements
 
 ### Makefile usage
 
@@ -162,4 +151,3 @@ formula files, pipeline control files, and Z-bitmap files.
 ## License
 
 Eclipse Public License v1.0.
-
