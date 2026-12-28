@@ -210,6 +210,13 @@ typedef struct {
         }                                                                         \
     } while (0);
 
+#define ENSURE_IMAGE_TYPE_RGBA         \
+    do {                               \
+        if (image->bpp != RGBA) {      \
+            return INVALID_IMAGE_TYPE; \
+        }                              \
+    } while (0);
+
 #define ENSURE_PROPER_PALETTE            \
     do {                                 \
         if (palette == NULL) {           \
@@ -1670,14 +1677,14 @@ static void write4bytes(unsigned char *array, int offset, unsigned int value) {
  *
  * The pixel data is written in bottom-up order, with each pixel's RGB channels
  * reordered as BGR. The function assumes the input buffer uses 4 bytes per
- * pixel, with the fourth byte ignored. Returns 0 on success, or 1 if the file
- * cannot be opened.
+ * pixel, with the fourth byte ignored. Returns 0 on success, or -1 if the file
+ * cannot be opened or if write failed.
  *
  * @param width Width of the image in pixels.
  * @param height Height of the image in pixels.
- * @param pixels Pointer to the pixel buffer (4 bytes per pixel, only RGB used).
+ * @param pixels Pointer to the pixel buffer (3 or 4 bytes per pixel, only RGB used).
  * @param file_name Name of the output BMP file.
- * @return 0 on success, 1 on failure to open the file.
+ * @return 0 on success, -1 on failure to open the file or write into it.
  */
 int image_export_bmp(unsigned int width, unsigned int height, unsigned char *pixels,
                      const char *file_name, int bpp) {
