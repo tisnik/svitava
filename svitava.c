@@ -2175,6 +2175,7 @@ int render_test_rgb_image(const image_t *image, const unsigned char *palette,
 
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
+    ENSURE_IMAGE_TYPE_RGBA
     ENSURE_NON_EMPTY_IMAGE
     ENSURE_PROPER_PALETTE
 
@@ -2188,7 +2189,7 @@ int render_test_rgb_image(const image_t *image, const unsigned char *palette,
         div_x = 1;
     }
     if (image->height < 256) {
-        div_x = 1;
+        div_y = 1;
     }
 
     for (j = 0; j < image->height; j++) {
@@ -2227,6 +2228,7 @@ int render_test_palette_image(const image_t *image, const unsigned char *palette
 
     /* Only properly-created images are accepted */
     ENSURE_PROPER_IMAGE_STRUCTURE
+    ENSURE_IMAGE_TYPE_RGBA
     ENSURE_NON_EMPTY_IMAGE
     ENSURE_PROPER_PALETTE
 
