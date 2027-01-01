@@ -112,6 +112,9 @@ Color palettes available:
 -------------------------
 palette_greens
 
+Utility functions:
+------------------
+int64_t_abs
 
 */
 
@@ -777,6 +780,20 @@ static int clip_line_to_image(const image_t *image,
 }
 
 /**
+ * Returns the absolute value of `x`.
+ *
+ * @param x  The signed 64-bit integer to convert.
+ * @return   The absolute value of `x`.
+ *
+ * @pre `x` must not be INT64_MIN, because its positive value cannot be
+ *      represented by `int64_t`.
+ */
+static int64_t int64_t_abs(int64_t x)
+{
+    return x < 0 ? -x : x;
+}
+
+/**
  * Draws a straight line between two pixel coordinates using an integer rasterization algorithm.
  *
  * The line includes both endpoint pixels and writes the specified RGBA color to each covered pixel.
@@ -814,8 +831,8 @@ int image_line(image_t *image, int x1, int y1, int x2, int y2, unsigned char r, 
         return INVALID_COORDINATES;
     }
 
-    dx = llabs((int64_t)x2 - x1);
-    dy = llabs((int64_t)y2 - y1);
+    dx = int64_t_abs((int64_t)x2 - x1);
+    dy = int64_t_abs((int64_t)y2 - y1);
     err = (dx > dy ? dx : -dy) / 2;
 
     while (1) {
@@ -1019,7 +1036,7 @@ int image_line_aa(image_t *image, int x1, int y1, int x2, int y2, unsigned char 
     }
 
     /* iterate along the dominant (longer) axis */
-    if (llabs(dx) > llabs(dy)) {
+    if (int64_t_abs(dx) > int64_t_abs(dy)) {
         s = (double)dy / (double)dx; /* slope: rise over run */
         imin = x1;
         imax = x2;
