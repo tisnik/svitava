@@ -4831,6 +4831,7 @@ int test_image_loading(void) {
     static unsigned char palette[256 * 3];
     int                  result;
     image_t              image1;
+    image_t              image2;
 
     palette_greens(palette);
 
@@ -4860,7 +4861,7 @@ int test_image_loading(void) {
     free(image1.pixels);
 
     /* read the first BMP back into memory */
-    image_t image2 = image_import_bmp(image_1_file_name);
+    image2 = image_import_bmp(image_1_file_name);
 
     if (image2.pixels == NULL) {
         fprintf(stderr, "Failed to read %s\n", image_1_file_name);
