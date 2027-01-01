@@ -4228,18 +4228,27 @@ int render_blended_images(void) {
     result = image_export_bmp(WIDTH, HEIGHT, source_image_1.pixels, "source_1.bmp", 4);
     if (result != 0) {
         fprintf(stderr, "Image writing error");
+        free(source_image_1.pixels);
+        free(source_image_2.pixels);
+        free(source_image_3.pixels);
         return result;
     }
 
     result = image_export_bmp(WIDTH, HEIGHT, source_image_2.pixels, "source_2.bmp", 4);
     if (result != 0) {
         fprintf(stderr, "Image writing error");
+        free(source_image_1.pixels);
+        free(source_image_2.pixels);
+        free(source_image_3.pixels);
         return result;
     }
 
     result = image_export_bmp(WIDTH, HEIGHT, source_image_3.pixels, "source_3.bmp", 4);
     if (result != 0) {
         fprintf(stderr, "Image writing error");
+        free(source_image_1.pixels);
+        free(source_image_2.pixels);
+        free(source_image_3.pixels);
         return result;
     }
 
