@@ -4357,6 +4357,10 @@ int render_blended_images(void) {
         }
     }
 
+    free(source_image_1.pixels);
+    free(source_image_2.pixels);
+    free(source_image_3.pixels);
+
     printf("Blending demo finished");
 
     return 0;
