@@ -1,5 +1,5 @@
 CC=gcc
-CFLAGS=-Wall -ansi -pedantic
+CFLAGS=-Wall -Wextra -ansi -pedantic
 #LFLAGS=-lm -lpng
 LFLAGS=-lm
 
