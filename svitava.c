@@ -156,16 +156,11 @@ int64_t_abs
 /* ABI type definitions */
 
 /**
- * Structure that represents raster image of configurable resolution and bits
- * per pixel format.
+ * @brief Describes the result of any image operation (rendering, composition, filtering etc.).
+ *
+ * OK indicates success. The remaining values identify null input pointers,
+ * invalid image dimensions or type, or coordinates outside the valid range.
  */
-typedef struct {
-    unsigned int   width;
-    unsigned int   height;
-    unsigned int   bpp;
-    unsigned char *pixels;
-} image_t;
-
 enum error {
     OK,
     NULL_POINTER,
@@ -178,6 +173,17 @@ enum error {
     INVALID_COORDINATES
 };
 
+/**
+ * Structure that represents raster image of configurable resolution and bits
+ * per pixel format.
+ */
+typedef struct {
+    unsigned int   width;
+    unsigned int   height;
+    unsigned int   bpp;
+    unsigned char *pixels;
+} image_t;
+
 /* All functions that implement fractal renderer must be of this type. */
 typedef int (*t_renderer)(const image_t       *image,
                           const unsigned char *palette,
@@ -185,8 +191,8 @@ typedef int (*t_renderer)(const image_t       *image,
                           double               py,
                           unsigned int         maxiter);
 
-/* All parameters passed to renderer as one structure. It allow us to simply run
- * the renderer in a separate thread. */
+/* All parameters passed to image renderer as one structure. It allow us to
+ * simply run the renderer in a separate thread. */
 typedef struct {
     const char    *name;
     const char    *filename;
