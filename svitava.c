@@ -134,21 +134,6 @@ int64_t_abs
 
 */
 
-#include <getopt.h>
-#include <limits.h>
-#include <math.h>
-#include <pthread.h>
-#include <stdarg.h>
-#include <stddef.h>
-#include <stdint.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
-#ifdef SUPPORT_PNG
-#include <png.h>
-#endif
-
 /*
  * ============================================================================
  * ABI type definitions
@@ -267,6 +252,26 @@ typedef struct {
             return INVALID_IMAGE_DIMENSION;            \
         }                                              \
     } while (0);
+
+/*
+ * ============================================================================
+ * Includes
+ * ============================================================================
+ */
+#include <getopt.h>
+#include <limits.h>
+#include <math.h>
+#include <pthread.h>
+#include <stdarg.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#ifdef SUPPORT_PNG
+#include <png.h>
+#endif
 
 /*
  * ============================================================================
