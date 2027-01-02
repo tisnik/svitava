@@ -2,7 +2,7 @@
 
    Svitava: fractal renderer
 
-   (C) Copyright 2024, 2025, 2026  Pavel Tisnovsky
+   (C) Copyright 2024, 2025, 2026, 2027  Pavel Tisnovsky
 
    All rights reserved. This program and the accompanying materials
    are made available under the terms of the Eclipse Public License v1.0
@@ -15,6 +15,18 @@
 */
 
 /*
+ * ============================================================================
+ * Overall project structure description
+ * ============================================================================
+ */
+
+/*
+ * ============================================================================
+ * How to build it
+ * ============================================================================
+ */
+
+/*
 build as shared library:
     gcc -shared -Wl,-soname,svitava -o svitava.so -fPIC svitava.c -lm
 
@@ -23,8 +35,12 @@ build as executable:
 */
 
 /*
-Overall structure:
-------------------
+ * ============================================================================
+ * ABI
+ * ============================================================================
+ */
+
+/*
 
 Raster image filters implemented:
 ---------------------------------
@@ -122,6 +138,7 @@ int64_t_abs
 #include <limits.h>
 #include <math.h>
 #include <pthread.h>
+#include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -132,31 +149,14 @@ int64_t_abs
 #include <png.h>
 #endif
 
-#define PI 3.1415927
-#define EPSILON 0.01
-#define DIST2(x1, y1, x2, y2) \
-    (((x1) - (x2)) * ((x1) - (x2)) + ((y1) - (y2)) * ((y1) - (y2)))
-
-/* Image types */
-#define GRAYSCALE 1
-#define RGB 3
-#define RGBA 4
-
-/* Maximum image resolution */
-#define MAX_WIDTH 8192
-#define MAX_HEIGHT 8192
-
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-
-#define MIN_FP_VALUE 1.0e-100
-
-#define UNUSED(x) (void)(x)
-
-/* ABI type definitions */
+/*
+ * ============================================================================
+ * ABI type definitions
+ * ============================================================================
+ */
 
 /**
- * @brief Describes the result of any image operation (rendering, composition, filtering etc.).
+ * Describes the result of any image operation (rendering, composition, filtering etc.).
  *
  * OK indicates success. The remaining values identify null input pointers,
  * invalid image dimensions or type, or coordinates outside the valid range.
@@ -205,6 +205,33 @@ typedef struct {
     unsigned int   maxiter;
 } renderer_parameters_t;
 
+/*
+ * ============================================================================
+ * Common constants and macros
+ * ============================================================================
+ */
+
+#define PI 3.1415927
+#define EPSILON 0.01
+#define DIST2(x1, y1, x2, y2) \
+    (((x1) - (x2)) * ((x1) - (x2)) + ((y1) - (y2)) * ((y1) - (y2)))
+
+/* Image types */
+#define GRAYSCALE 1
+#define RGB 3
+#define RGBA 4
+
+/* Maximum image resolution */
+#define MAX_WIDTH 8192
+#define MAX_HEIGHT 8192
+
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+
+#define MIN_FP_VALUE 1.0e-100
+
+#define UNUSED(x) (void)(x)
+
 /* Helper macros */
 #define ENSURE_PROPER_IMAGE_STRUCTURE                                             \
     do {                                                                          \
@@ -240,6 +267,12 @@ typedef struct {
             return INVALID_IMAGE_DIMENSION;            \
         }                                              \
     } while (0);
+
+/*
+ * ============================================================================
+ * Functions to create and manipulate with raster images (image_t type)
+ * ============================================================================
+ */
 
 /**
  * Compute the total size in bytes of an image's pixel buffer.
@@ -358,6 +391,12 @@ int image_clear(image_t *image) {
     memset(image->pixels, 0x00, image_size(image));
     return OK;
 }
+
+/*
+ * ============================================================================
+ * Drawing operations
+ * ============================================================================
+ */
 
 /**
  * Set the RGBA color of the pixel at the specified (x, y) coordinates in the image.
@@ -794,8 +833,7 @@ static int clip_line_to_image(const image_t *image,
  * @pre `x` must not be INT64_MIN, because its positive value cannot be
  *      represented by `int64_t`.
  */
-static int64_t int64_t_abs(int64_t x)
-{
+static int64_t int64_t_abs(int64_t x) {
     return x < 0 ? -x : x;
 }
 
@@ -1106,6 +1144,12 @@ int image_line_aa(image_t *image, int x1, int y1, int x2, int y2, unsigned char 
     }
     return OK;
 }
+
+/*
+ * ============================================================================
+ * Image filtering operations
+ * ============================================================================
+ */
 
 /**
  * Apply a convolution kernel to the image, producing a filtered version in-place.
@@ -1418,6 +1462,12 @@ void filter_vertical_sobel_operator_3x3(image_t *image) {
     apply_kernel(image, 3, kernel, 1);
 }
 
+/*
+ * ============================================================================
+ * Image composition operations
+ * ============================================================================
+ */
+
 /**
  * Validate that three images are suitable for composition operations.
  * Returns 1 if valid, 0 otherwise.
@@ -1570,6 +1620,12 @@ void composite_blend(const image_t *src1, const image_t *src2, image_t *dest) {
         }
     }
 }
+
+/*
+ * ============================================================================
+ * Image I/O: loading and storing images into several raster image formats
+ * ============================================================================
+ */
 
 /**
  * Writes pixel data to a file stream in ASCII PPM (P3) format.
@@ -2170,6 +2226,12 @@ void putpixel(unsigned char **pixel, const unsigned char *palette,
     *(*pixel)++ = *pal;
     *(*pixel)++ = 255;
 }
+
+/*
+ * ============================================================================
+ * Renderers
+ * ============================================================================
+ */
 
 /**
  * Fills the pixel buffer with a test RGB image where the red channel is set to
@@ -4024,6 +4086,12 @@ int render_circle_pattern_j(const image_t *image, const unsigned char *palette,
 }
 
 /*
+ * ============================================================================
+ * Functions used to demonstrate Svitava capabilities
+ * ============================================================================
+ */
+
+/*
  * Calculates the selected fractal and save it to disk.
  */
 void *render_and_save(void *void_parameters) {
@@ -4903,6 +4971,12 @@ int test_image_loading(void) {
     return 0;
 }
 
+/*
+ * ============================================================================
+ * Command line options parsing
+ * ============================================================================
+ */
+
 /* command line options */
 typedef struct {
     int render_all_fractals;
@@ -4980,10 +5054,12 @@ int parse_cli_options(int argc, char *argv[], Options *options) {
     return EXIT_SUCCESS;
 }
 
-/**
- * Entry point for the program.
- * @returns 0 on successful execution.
+/*
+ * ============================================================================
+ * Entry point for the program
+ * ============================================================================
  */
+
 #ifndef NO_MAIN
 /**
  * Program entry point that executes the specified rendering operations.
