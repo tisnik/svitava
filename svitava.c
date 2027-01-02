@@ -4087,52 +4087,9 @@ int render_circle_pattern_j(const image_t *image, const unsigned char *palette,
 
 /*
  * ============================================================================
- * Functions used to demonstrate Svitava capabilities
+ * Color palettes
  * ============================================================================
  */
-
-/*
- * Calculates the selected fractal and save it to disk.
- */
-void *render_and_save(void *void_parameters) {
-    int                    write_result;
-    int                    render_result;
-    renderer_parameters_t *renderer_parameters = void_parameters;
-    image_t                image = image_create(renderer_parameters->width, renderer_parameters->height, RGBA);
-
-    if (image.pixels == NULL) {
-        puts("Memory allocation error!");
-        return NULL;
-    }
-
-    printf("Rendering %s started\n", renderer_parameters->name);
-
-    render_result = renderer_parameters->renderer(
-        &image,
-        renderer_parameters->palette,
-        renderer_parameters->px,
-        renderer_parameters->py,
-        renderer_parameters->maxiter);
-
-    if (render_result != OK) {
-        fprintf(stderr, "Renderer for %s failed with error %d\n",
-                renderer_parameters->name, render_result);
-        free(image.pixels);
-        return NULL;
-    }
-
-    write_result = image_export_bmp(renderer_parameters->width,
-                                    renderer_parameters->height,
-                                    image.pixels,
-                                    renderer_parameters->filename, 4);
-    if (write_result != 0) {
-        fprintf(stderr, "Failed to write %s\n", renderer_parameters->filename);
-    }
-
-    free(image.pixels);
-    printf("Rendering %s finished\n", renderer_parameters->name);
-    return NULL;
-}
 
 /**
  * Populate a 256-entry RGB palette with a multi-segment green-centered gradient.
@@ -4208,6 +4165,55 @@ void palette_greens(unsigned char *palette) {
         *p++ = c;
         *p++ = 0;
     }
+}
+
+/*
+ * ============================================================================
+ * Functions used to demonstrate Svitava capabilities
+ * ============================================================================
+ */
+
+/*
+ * Calculates the selected fractal and save it to disk.
+ */
+void *render_and_save(void *void_parameters) {
+    int                    write_result;
+    int                    render_result;
+    renderer_parameters_t *renderer_parameters = void_parameters;
+    image_t                image = image_create(renderer_parameters->width, renderer_parameters->height, RGBA);
+
+    if (image.pixels == NULL) {
+        puts("Memory allocation error!");
+        return NULL;
+    }
+
+    printf("Rendering %s started\n", renderer_parameters->name);
+
+    render_result = renderer_parameters->renderer(
+        &image,
+        renderer_parameters->palette,
+        renderer_parameters->px,
+        renderer_parameters->py,
+        renderer_parameters->maxiter);
+
+    if (render_result != OK) {
+        fprintf(stderr, "Renderer for %s failed with error %d\n",
+                renderer_parameters->name, render_result);
+        free(image.pixels);
+        return NULL;
+    }
+
+    write_result = image_export_bmp(renderer_parameters->width,
+                                    renderer_parameters->height,
+                                    image.pixels,
+                                    renderer_parameters->filename, 4);
+    if (write_result != 0) {
+        fprintf(stderr, "Failed to write %s\n", renderer_parameters->filename);
+    }
+
+    free(image.pixels);
+    printf("Rendering %s finished\n", renderer_parameters->name);
+    return NULL;
 }
 
 /*
